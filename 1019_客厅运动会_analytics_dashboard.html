@@ -230,17 +230,17 @@
         </div>
     </div>
 
-    <div id="sec-3" class="section-title">🛍️ 营销模式专项分析（展销 / 无人值守）</div>
+    <div id="sec-3" class="section-title">🛍️ 展销模式专项分析（无人值守）</div>
 
-    <div style="font-size:13px;color:#fff;background:rgba(255,255,255,0.15);border-radius:10px;padding:10px 16px;margin-bottom:16px;">⚠️ 本区块为<strong>营销模式独立统计口径</strong>（game_type=99 英雄铁人三项），与常规模式分开统计、不混算。<br>埋点：<strong>enter_marketing</strong>（GM 指令进入）/ <strong>end_marketing</strong>（退出，round_count 上报会话内启动局数）；使用时长 = 两事件时间差。</div>
+    <div style="font-size:13px;color:#fff;background:rgba(255,255,255,0.15);border-radius:10px;padding:10px 16px;margin-bottom:16px;">⚠️ 本区块为<strong>展销模式独立统计口径</strong>（game_type=99 英雄铁人三项），与常规模式分开统计、不混算。<br>埋点：<strong>enter_marketing</strong>（GM 指令进入）/ <strong>end_marketing</strong>（退出，round_count 上报会话内启动局数）；使用时长 = 两事件时间差。</div>
 
     <div class="stats-grid">
         <div class="stat-card">
-            <div class="label">【营销模式】启动次数</div>
+            <div class="label">【展销模式】启动次数</div>
             <div class="value">186</div>
         </div>
         <div class="stat-card">
-            <div class="label">【营销模式】启动时长</div>
+            <div class="label">【展销模式】启动时长</div>
             <div class="value">57.8<span style="font-size:14px;font-weight:500;"> 分钟</span></div>
             <div class="change positive">累计 10,750 分钟</div>
         </div>
@@ -258,7 +258,7 @@
 
     <div class="charts-grid">
         <div class="chart-card">
-            <h3>📈 营销模式每日启动次数（近 7 天）</h3>
+            <h3>📈 展销模式每日启动次数（近 7 天）</h3>
             <div class="chart-container">
                 <canvas id="marketingTrendChart"></canvas>
             </div>
@@ -281,7 +281,7 @@
     </div>
 
     <div class="table-card">
-        <h3>📋 营销模式小游戏明细</h3>
+        <h3>📋 展销模式小游戏明细</h3>
         <table>
             <thead>
                 <tr>
@@ -291,7 +291,7 @@
                     <th>完赛场次</th>
                     <th>完赛率</th>
                     <th>平均得分</th>
-                    <th>营销模式 : 常规模式得分比</th>
+                    <th>展销模式 : 常规模式得分比</th>
                 </tr>
             </thead>
             <tbody>
@@ -411,7 +411,7 @@ new Chart(document.getElementById('avgScoreChart'), {
     options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
 });
 
-// ========== 营销模式每日进入趋势 ==========
+// ========== 展销模式每日进入趋势 ==========
 new Chart(document.getElementById('marketingTrendChart'), {
     type: 'line',
     data: {
@@ -430,7 +430,7 @@ new Chart(document.getElementById('marketingTrendChart'), {
     options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
 });
 
-// ========== 营销模式会话使用时长分布 ==========
+// ========== 展销模式会话使用时长分布 ==========
 new Chart(document.getElementById('marketingDurChart'), {
     type: 'bar',
     data: {
@@ -469,7 +469,7 @@ new Chart(document.getElementById('marketingStartChart'), {
             <a class="toc-link toc-back" href="index.html">&larr; 返回看板总览</a>
             <a class="toc-link" href="#sec-1">游戏模式与小游戏分析</a>
             <a class="toc-link" href="#sec-2">锦标赛专项分析</a>
-            <a class="toc-link" href="#sec-3">营销模式专项分析</a>        </div>
+            <a class="toc-link" href="#sec-3">展销模式专项分析</a>        </div>
         <button class="toc-btn" id="tocToggle" title="目录" aria-label="目录">&#9776;</button>
         <button class="toc-btn" id="tocTop" title="回到顶部" aria-label="回到顶部">&uarr;</button>
     </div>
