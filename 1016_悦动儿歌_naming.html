@@ -88,6 +88,9 @@
         .example { font-family: 'SF Mono', Monaco, monospace; font-size: 12px; color: #595959; word-break: break-all; }
         .sub-field td:first-child { padding-left: 28px; }
         .sub-field .field-name { background: #f0fdf4; color: #166534; }
+        .mark-new, .mark-mod { display:inline-block; padding:1px 8px; margin-right:6px; border-radius:4px; font-size:11px; font-weight:600; vertical-align:1px; }
+                .mark-new { background:rgba(82,196,26,0.15); color:#389e0d; }
+                .mark-mod { background:rgba(245,154,35,0.15); color:#d48806; }
 
         /* ======== 深色主题：深蓝夜空 navy（自动跟随系统深浅色） ======== */
         html { color-scheme: light dark; }
@@ -113,6 +116,8 @@
             th, td { border-bottom-color: #1e293b; }
             tr:hover, tr:hover td { background: #1e293b; }
             .field-name { color: #93c5fd; background: transparent; }
+            .mark-new { background: rgba(82,196,26,0.18); color: #86efac; }
+            .mark-mod { background: rgba(250,204,21,0.18); color: #fcd34d; }
             .example { color: #94a3b8; }
 
             /* 类型 / 范围标签：淡色半透明徽章 + 亮字（不做实色填充） */
@@ -195,7 +200,8 @@
     <div class="header">
         <div>
             <h1>🎵 1016《悦动儿歌》事件与属性命名</h1>
-            <div class="meta">体感儿歌跟跳 · 1~4 人（亲子同屏） · 20 首儿歌 · 计划上线：2026-12-23 · 事件共 4 个</div>
+            <div class="meta">体感儿歌跟跳 · 1~4 人（亲子同屏） · 20 首儿歌 · 计划上线：2026-12-23 · 事件共 4 个
+            <div style="width:100%;font-size:12px;color:#999;">📝 <strong>2026-12-04 调整版策划同步</strong>：<span class="mark-mod">修改</span>lv 等级上限 Lv.10 / exp 新升级公式 / song_id VIP 试玩口径 / end_game 描述 Freeze 环节　<span class="mark-new">新增</span>star_rating（顶层按局统计）/ sticker_id（AR 贴纸套装）</div></div>
         </div>
         <a class="back-btn" href="naming_standards.html">&larr; 返回命名规范</a>
     </div>
@@ -216,9 +222,9 @@
                 <tr><td><span class="field-name">session_id</span></td><td>会话ID</td><td><span class="type-tag type-string">文本</span></td><td>本地生成 UUID v4（可不带横杠）；单局session_id保持一致，与对应 end_game 一致</td><td class="example">853b054e-1f29-4810-91d0-857471542101</td><td><span class="scope-tag scope-required">必含</span></td></tr>
                 <tr><td><span class="field-name">timestamp</span></td><td>时间戳</td><td><span class="type-tag type-time">时间</span></td><td>事件发生时间（ISO8601，含时区+08:00）</td><td class="example">2026-05-26T09:35:10+08:00</td><td><span class="scope-tag scope-required">必含</span></td></tr>
                 <tr><td><span class="field-name">game_type</span></td><td>游戏模式</td><td><span class="type-tag type-string">文本</span></td><td>本局游戏模式（数值型文本）：本作无其他模式，默认 0</td><td class="example">0</td><td><span class="scope-tag scope-common">通用</span></td></tr>
-                <tr><td><span class="field-name">song_id</span></td><td>儿歌ID</td><td><span class="type-tag type-string">文本</span></td><td>儿歌唯一标识（1~20，第一批 20 首，名称待 CP 提供）</td><td class="example">1</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr><td><span class="field-name">song_id</span></td><td><span class="mark-mod">修改</span>儿歌ID</td><td><span class="type-tag type-string">文本</span></td><td>儿歌唯一标识（1~20，第一批 20 首，名称待 CP 提供）；Lv.1 非 VIP 仅 3 首试玩歌曲可玩，VIP 解锁剩余 17 首</td><td class="example">1</td><td><span class="scope-tag scope-common">通用</span></td></tr>
                 <tr><td><span class="field-name">player_number</span></td><td>游戏人数</td><td><span class="type-tag type-string">文本</span></td><td>参与本局的玩家人数（1~4，多人时脚底光圈红/蓝/黄/绿区分）</td><td class="example">1</td><td><span class="scope-tag scope-common">通用</span></td></tr>
-                <tr><td><span class="field-name">lv</span></td><td>玩家等级</td><td><span class="type-tag type-int">数值</span></td><td>该账号进入本局时的等级（Lv.1~30+，升级进度线性增长，升级赠送贴纸）；账号级属性，不归属人脸角色，置于事件顶层</td><td class="example">8</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+                <tr><td><span class="field-name">lv</span></td><td><span class="mark-mod">修改</span>玩家等级</td><td><span class="type-tag type-int">数值</span></td><td>该账号进入本局时的等级（Lv.1~Lv.10（Lv.10 为当前最高等级），升级分数目标线性增长（Lv.1=1000 分，每升一级 +300），升级赠送一套贴纸（共 10 套，Lv.10 全部领完））；账号级属性，不归属人脸角色，置于事件顶层</td><td class="example">8</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
                 <tr class="note-row">
                     <td colspan="6">
                         <strong>📦 对象组字段：</strong>性别为参与者属性，封装在 <code>user_info</code> 对象组中（账号级属性，进入儿歌时上报，统计端取各账号最新值）。
@@ -234,6 +240,7 @@
                 </tr>
                 <tr class="sub-field"><td><span class="field-name">user_info.user_id</span></td><td>↳ 人脸角色ID</td><td><span class="type-tag type-string">文本</span></td><td>参与角色ID（JSON 值为裸数字，类型按文本统计）<br>游客按位置号上报：位置1=-1 / 位置2=-2 / 位置3=-3 / 位置4=-4</td><td class="example">135</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
                 <tr class="sub-field"><td><span class="field-name">user_info.gender</span></td><td>↳ 性别</td><td><span class="type-tag type-string">文本</span></td><td>玩家性别（数值型文本）：0=男 / 1=女</td><td class="example">0</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr class="sub-field"><td><span class="field-name">user_info.sticker_id</span></td><td><span class="mark-new">新增</span>↳ AR贴纸套装</td><td><span class="type-tag type-string">文本</span></td><td>该角色本局配置的 AR 贴纸套装标识（进入游戏前通过抬手选择；Lv.1 默认赠送 1 套，每升一级解锁 1 套，共 10 套，头/面/手各 1 张为 1 套）</td><td class="example">1</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
             </tbody>
         </table>
     </div>
@@ -241,7 +248,7 @@
     <!-- ===== Event 2: end_game ===== -->
     <div class="event-block" id="sec-end-game">
         <div class="event-title">end_game（儿歌结束）</div>
-        <div class="event-desc">一首儿歌跟跳结束、进入结算界面时触发，承载本局全部结算数据（支撑看板：总对局数、热门儿歌排名、各儿歌平均得分、准确率、各星占比、场均最高连击、等级统计）</div>
+        <div class="event-desc"><span class="mark-mod">修改</span>一首儿歌跟跳结束、进入结算界面时触发（歌尾含 1/2/3 木头人 Freeze 环节，Freeze 指令次数由关卡配置；Freeze 成功次数暂不单独埋点，如需统计待 CP 确认），承载本局全部结算数据（支撑看板：总对局数、热门儿歌排名、各儿歌平均得分、准确率、各星占比、场均最高连击、等级统计）</div>
         <table>
             <colgroup>
                 <col style="width: 245px"><col style="width: 110px"><col style="width: 80px"><col style="width: auto"><col style="width: 200px"><col style="width: 90px">
@@ -255,24 +262,24 @@
                 <tr><td><span class="field-name">timestamp</span></td><td>时间戳</td><td><span class="type-tag type-time">时间</span></td><td>事件发生时间（ISO8601，含时区+08:00）</td><td class="example">2026-05-26T09:37:52+08:00</td><td><span class="scope-tag scope-required">必含</span></td></tr>
                 <tr><td><span class="field-name">game_type</span></td><td>游戏模式</td><td><span class="type-tag type-string">文本</span></td><td>本局游戏模式（数值型文本）：本作无其他模式，默认 0</td><td class="example">0</td><td><span class="scope-tag scope-common">通用</span></td></tr>
                 <tr><td><span class="field-name">song_id</span></td><td>儿歌ID</td><td><span class="type-tag type-string">文本</span></td><td>儿歌唯一标识（1~20，第一批 20 首，名称待 CP 提供）</td><td class="example">1</td><td><span class="scope-tag scope-common">通用</span></td></tr>
-                <tr><td><span class="field-name">lv</span></td><td>玩家等级</td><td><span class="type-tag type-int">数值</span></td><td>该账号结算时的等级（本局升级后为最新等级，与对应 enter_game 的 lv 对比可统计升级）；账号级属性，不归属人脸角色，置于事件顶层</td><td class="example">9</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
-                <tr><td><span class="field-name">exp</span></td><td>经验值</td><td><span class="type-tag type-int">数值</span></td><td>本局获得的经验值（由得分转化，结算后累加至升级进度条）；账号级属性，不归属人脸角色，置于事件顶层</td><td class="example">880</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+                <tr><td><span class="field-name">lv</span></td><td><span class="mark-mod">修改</span>玩家等级</td><td><span class="type-tag type-int">数值</span></td><td>该账号结算时的等级（本局升级后为最新等级，与对应 enter_game 的 lv 对比可统计升级）；账号级属性，不归属人脸角色，置于事件顶层</td><td class="example">9</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+                <tr><td><span class="field-name">exp</span></td><td><span class="mark-mod">修改</span>经验值</td><td><span class="type-tag type-int">数值</span></td><td>本局获得的经验值（得分计入升级进度条：Lv.1=1000 分，每升一级目标 +300，上限 Lv.10）；账号级属性，不归属人脸角色，置于事件顶层</td><td class="example">880</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+                <tr><td><span class="field-name">star_rating</span></td><td><span class="mark-new">新增</span>完成评级</td><td><span class="type-tag type-string">文本</span></td><td>本局星级（数值型文本，按理论最高总分百分比判定，阈值可配置：三星≥70% / 二星≥50% / 一星≥20%，无星<20%）；<strong>多人模式按平均分计算，全队同一星级</strong>——本事件按局统计一次，不按单人上报</td><td class="example">3</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
                 <tr class="note-row">
                     <td colspan="6">
-                        <strong>📦 对象组字段：</strong>本局各角色的得分、评级、准确率与连击为角色级数据，封装在 <code>user_info</code> 对象组中（1~4 人时逐角色各上报一条，<code>user_info</code> 内仅含本角色数据）。
+                        <strong>📦 对象组字段：</strong>本局各角色的得分、贴纸套装、准确率与连击为角色级数据，封装在 <code>user_info</code> 对象组中（1~4 人时逐角色各上报一条，<code>user_info</code> 内仅含本角色数据）。
                     </td>
                 </tr>
                 <tr>
                     <td><span class="field-name">user_info</span></td>
                     <td>参与者结算信息</td>
                     <td><span class="type-tag type-object">对象组</span></td>
-                    <td>对象数组，每个对象包含 user_id（文本）、score、star_rating、hit_rate 与 combo_max</td>
-                    <td class="example">[{"user_id":135,"score":52600,"star_rating":3,"hit_rate":0.85,"combo_max":14},{"user_id":136,"score":41800,"star_rating":2,"hit_rate":0.76,"combo_max":11}]</td>
+                    <td>对象数组，每个对象包含 user_id（文本）、score、sticker_id、hit_rate 与 combo_max</td>
+                    <td class="example">[{"user_id":135,"score":52600,"sticker_id":3,"hit_rate":0.85,"combo_max":14},{"user_id":136,"score":41800,"sticker_id":2,"hit_rate":0.76,"combo_max":11}]</td>
                     <td><span class="scope-tag scope-project">项目特有</span></td>
                 </tr>
                 <tr class="sub-field"><td><span class="field-name">user_info.user_id</span></td><td>↳ 人脸角色ID</td><td><span class="type-tag type-string">文本</span></td><td>参与角色ID（JSON 值为裸数字，类型按文本统计）<br>游客按位置号上报：位置1=-1 / 位置2=-2 / 位置3=-3 / 位置4=-4</td><td class="example">135</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
-                <tr class="sub-field"><td><span class="field-name">user_info.score</span></td><td>↳ 最终得分</td><td><span class="type-tag type-int">数值</span></td><td>该角色本局最终得分（Hit 次数×判定分 + 每局最高 Combo×10，含等级加成）；多人取各角色均值可计算场均总得分</td><td class="example">52600</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
-                <tr class="sub-field"><td><span class="field-name">user_info.star_rating</span></td><td>↳ 完成评级</td><td><span class="type-tag type-string">文本</span></td><td>该角色本局星级（数值型文本，按理论最高总分百分比判定，阈值可配置）：0=无星 / 1=一星 / 2=二星 / 3=三星</td><td class="example">3</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+                <tr class="sub-field"><td><span class="field-name">user_info.score</span></td><td>↳ 最终得分</td><td><span class="type-tag type-int">数值</span></td><td>该角色本局最终得分（判定分档：Perfect=10 / Great=9 / Good=8 / Bad=7 / Miss 不计分，得分=Hit 次数×档位分）；按角色独立上报，多人均分由统计端计算</td><td class="example">52600</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
                 <tr class="sub-field"><td><span class="field-name">user_info.hit_rate</span></td><td>↳ 准确率</td><td><span class="type-tag type-float">浮点</span></td><td>该角色本局答题环节正确率（0~1；多重答题：作答时间内每 2 秒判定一次，共 5 次）</td><td class="example">0.85</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
                 <tr class="sub-field"><td><span class="field-name">user_info.combo_max</span></td><td>↳ 最高连击</td><td><span class="type-tag type-int">数值</span></td><td>该角色本局 Combo 最高连击次数（连续 Hit 5 次后开始计数，至 Miss 清零）</td><td class="example">14</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
             </tbody>

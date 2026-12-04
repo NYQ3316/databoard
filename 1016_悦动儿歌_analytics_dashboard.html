@@ -208,7 +208,7 @@
             </div>
         </div>
         <div class="chart-card">
-            <h3 id="sec-6">🏅 用户数量 - 等级统计（Lv.1~30+）</h3>
+            <h3 id="sec-6">🏅 用户数量 - 等级统计（Lv.1~10）</h3>
             <div class="legend-inline">按活跃账号当前等级分桶 · 合计 5,240 · 升级赠送贴纸（依大纲）</div>
             <div class="chart-container" style="height: 480px;">
                 <canvas id="levelChart"></canvas>
@@ -219,6 +219,7 @@
     <!-- ===== 儿歌详细数据 ===== -->
     <div class="table-card">
         <h3 id="sec-7">📊 儿歌详细数据（20 首 · 名称待 CP 提供）</h3>
+            <div class="legend-inline">星级按<strong>局</strong>统计（多人模式按平均分计算，全队同一星级）</div>
         <table>
             <thead>
                 <tr>
@@ -273,8 +274,8 @@ const GENDER_DATA = [2780, 2460];   // 男 / 女，合计 5,240 活跃账号
 const WEEK_LABELS = ['1 周', '2 周', '3 周', '4 周', '6 周以上'];
 const WEEK_DATA = [1890, 1240, 860, 620, 630];   // 合计 5,240 活跃账号
 
-const LEVEL_LABELS = ['Lv.1-5', 'Lv.6-10', 'Lv.11-15', 'Lv.16-20', 'Lv.21-25', 'Lv.26-30', 'Lv.30 以上'];
-const LEVEL_DATA = [1760, 1540, 980, 520, 280, 110, 50];   // 合计 5,240 活跃账号；大纲 Lv.1~30、每升 1 级赠 2 张贴纸
+const LEVEL_LABELS = ['Lv.1-5', 'Lv.6-10'];   // Lv 上限 10（Lv.10 最高级）
+const LEVEL_DATA = [3140, 2100];   // Lv.1-5 / Lv.6-10，合计 5,240 活跃账号   // 合计 5,240 活跃账号；大纲 Lv.1~30、每升 1 级赠 2 张贴纸
 
 const PLAYER_LABELS = ['1 人', '2 人', '3 人', '4 人'];
 const PLAYER_DATA = [12390, 9420, 3230, 1890];   // 合计 26,930；光圈红/蓝/黄/绿区分玩家
