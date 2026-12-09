@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1084《唐唐汉堡屋》事件与属性命名</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: #f5f7fa;
+            padding: 30px 20px;
+            line-height: 1.5;
+        }
+        .container { max-width: 1000px; margin: 0 auto; }
+        .header {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            border-radius: 12px; padding: 24px 28px; margin-bottom: 24px;
+            box-shadow: 0 4px 16px rgba(217,119,6,0.25);
+            display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+        }
+        .header h1 { font-size: 22px; color: #fff; margin-bottom: 6px; }
+        .header .meta { font-size: 13px; color: rgba(255,255,255,0.9); }
+        .event-block {
+            background: #fff; border-radius: 12px; padding: 24px 28px;
+            margin-bottom: 20px; box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+        .event-title {
+            font-size: 16px; font-weight: 600; color: #1a1a2e;
+            margin-bottom: 14px; padding-bottom: 10px;
+            border-bottom: 2px solid #d97706; display: inline-block;
+        }
+        .event-desc {
+            font-size: 13px; color: #666; margin-bottom: 14px;
+            background: #fffbeb; padding: 10px 14px; border-radius: 8px;
+            border-left: 3px solid #d97706;
+        }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
+        colgroup col:first-child { width: 245px; }
+        colgroup col:nth-child(2) { width: 110px; }
+        colgroup col:nth-child(3) { width: 80px; }
+        colgroup col:nth-child(4) { width: auto; }
+        colgroup col:nth-child(5) { width: 200px; }
+        colgroup col:nth-child(6) { width: 90px; }
+        th {
+            text-align: left; padding: 10px 12px; font-weight: 600; color: #666;
+            border-bottom: 2px solid #e8e8e8; background: #fafafa;
+        }
+        td { padding: 10px 12px; border-bottom: 1px solid #f0f0f0; vertical-align: top; }
+        tr:hover { background: #fafafa; }
+        .field-name {
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', monospace;
+            font-size: 12px; color: #0c4a6e; background: #e0f2fe;
+            padding: 2px 8px; border-radius: 4px; font-weight: 500;
+            word-break: break-all;
+        }
+        .type-tag {
+            display: inline-block; padding: 2px 10px; border-radius: 4px;
+            font-size: 12px; font-weight: 500;
+        }
+        .type-string { background: #e6f7ff; color: #096dd9; }
+        .type-int { background: #f6ffed; color: #389e0d; }
+        .type-float { background: #fff2f0; color: #cf1322; }
+        .type-time { background: #f9f0ff; color: #531dab; }
+        .type-list { background: #fff7e6; color: #d46b08; }
+        .type-object { background: #fef9c3; color: #854d0e; }
+        .type-bool { background: #e6fffb; color: #006d75; }
+        .note-row td {
+            text-align: left;
+            background: #fffbeb;
+            color: #92400e;
+            font-size: 12px;
+            padding: 8px 12px;
+        }
+        .note-row td code {
+            background: #fde68a;
+            padding: 1px 5px;
+            border-radius: 3px;
+            font-family: 'SF Mono', Monaco, monospace;
+        }
+        .scope-tag {
+            display: inline-block; padding: 2px 10px; border-radius: 4px;
+            font-size: 12px; font-weight: 500;
+        }
+        .scope-required { background: #fff1f0; color: #cf1322; }
+        .scope-common { background: #e6f7ff; color: #096dd9; }
+        .scope-project { background: #f6ffed; color: #389e0d; }
+        .example { font-family: 'SF Mono', Monaco, monospace; font-size: 12px; color: #595959; word-break: break-all; }
+        .sub-field td:first-child { padding-left: 28px; }
+        .sub-field .field-name { background: #f0fdf4; color: #166534; }
+        .mark-new, .mark-mod { display:inline-block; padding:1px 8px; margin-right:6px; border-radius:4px; font-size:11px; font-weight:600; vertical-align:1px; }
+        .mark-new { background:rgba(82,196,26,0.15); color:#389e0d; }
+        .mark-mod { background:rgba(245,154,35,0.15); color:#d48806; }
+
+        /* ======== 深色主题：深蓝夜空 navy ======== */
+        html { color-scheme: light dark; }
+        @media (prefers-color-scheme: dark) {
+            body { background: #0b1220; color: #cbd5e1; }
+            .container { color: #cbd5e1; }
+            .header { background: linear-gradient(135deg, #78350f 0%, #92400e 100%); box-shadow: 0 4px 16px rgba(0,0,0,0.45); }
+            .header h1, .header h2, .header h3, .header .subtitle, .header .meta,
+            .header p, .header div, .header span { color: #f1f5f9; }
+            .event-section, .event-block, .info-bar, .legend, .note-box {
+                background: #131c31; box-shadow: 0 2px 12px rgba(0,0,0,0.45);
+            }
+            .event-title { color: #f1f5f9; border-bottom-color: #334155; }
+            .event-desc { background: #0f172a; color: #94a3b8; border-left-color: #334155; }
+            th { color: #94a3b8; background: #0f172a; border-bottom-color: #1e293b; }
+            td { border-bottom-color: #1e293b; }
+            th, td { border-bottom-color: #1e293b; }
+            tr:hover, tr:hover td { background: #1e293b; }
+            .field-name { color: #93c5fd; background: transparent; }
+            .example { color: #94a3b8; }
+            .type-tag.type-string { background: rgba(56,189,248,0.15); color: #7dd3fc; }
+            .type-tag.type-int { background: rgba(250,204,21,0.15); color: #fcd34d; }
+            .type-tag.type-float { background: rgba(167,139,250,0.15); color: #c4b5fd; }
+            .type-tag.type-bool { background: rgba(45,212,191,0.15); color: #5eead4; }
+            .type-tag.type-list { background: rgba(74,222,128,0.15); color: #86efac; }
+            .type-tag.type-object { background: rgba(244,114,182,0.15); color: #f9a8d4; }
+            .type-tag.type-time { background: rgba(251,113,133,0.15); color: #fda4af; }
+            .scope-tag.scope-common { background: rgba(74,222,128,0.15); color: #86efac; }
+            .scope-tag.scope-project { background: rgba(250,204,21,0.15); color: #fcd34d; }
+            .scope-tag.scope-required { background: rgba(248,113,113,0.15); color: #fca5a5; }
+            .note-row, .note-row td { background: #1e293b; color: #fcd34d; }
+            div[style], p[style], span[style], td[style], th[style],
+            h1[style], h2[style], h3[style], strong[style] { color: #cbd5e1 !important; }
+            .header [style] { color: #f1f5f9 !important; }
+            .note-row [style], .note-row td[style] { color: #fcd34d !important; }
+            .mark-new { background: rgba(82,196,26,0.18); color: #86efac; }
+            .mark-mod { background: rgba(250,204,21,0.18); color: #fcd34d; }
+        }
+
+        /* ======== 悬浮目录 ======== */
+        html { scroll-behavior: smooth; }
+        .event-section, .event-block { scroll-margin-top: 16px; }
+        .toc-fab {
+            position: fixed; right: 20px; bottom: 20px; z-index: 900;
+            display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
+        }
+        .toc-btn {
+            width: 42px; height: 42px; border-radius: 50%; cursor: pointer;
+            background: #ffffff; color: #1a1a2e;
+            border: 1px solid #e2e8f0; box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            font-size: 15px; line-height: 1;
+            display: flex; align-items: center; justify-content: center;
+            transition: background .15s, border-color .15s;
+        }
+        .toc-btn:hover { background: #f1f5f9; border-color: #2563eb; }
+        .toc-panel {
+            width: 210px; padding: 8px; border-radius: 12px;
+            background: #ffffff; border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08); max-height: 70vh; overflow: auto;
+        }
+        .toc-panel[hidden] { display: none; }
+        .toc-title { font-size: 11px; color: #666; padding: 4px 8px 6px; letter-spacing: .5px; font-weight: 600; }
+        .toc-link {
+            display: block; padding: 7px 10px; border-radius: 8px;
+            color: #1a1a2e; text-decoration: none; font-size: 13px;
+            border-left: 2px solid transparent;
+        }
+        .toc-link:hover { background: #f1f5f9; }
+        .toc-link.active { color: #2563eb; border-left-color: #2563eb; background: #f1f5f9; }
+        .toc-back { margin-bottom: 6px; border-bottom: 1px solid #e2e8f0; border-radius: 8px 8px 0 0; }
+        @media (prefers-color-scheme: dark) {
+            .toc-btn { background: #131c31; color: #f1f5f9; border-color: #1e293b; box-shadow: 0 4px 16px rgba(0,0,0,0.45); }
+            .toc-btn:hover { background: #1e293b; border-color: #60a5fa; }
+            .toc-panel { background: #131c31; border-color: #1e293b; box-shadow: 0 4px 16px rgba(0,0,0,0.45); }
+            .toc-title { color: #94a3b8; }
+            .toc-link { color: #cbd5e1; }
+            .toc-link:hover { background: #1e293b; }
+            .toc-link.active { color: #93c5fd; border-left-color: #60a5fa; background: #1e293b; }
+            .toc-back { border-bottom-color: #1e293b; }
+        }
+        @media (max-width: 640px) { .toc-fab { right: 12px; bottom: 12px; } .toc-panel { width: 168px; } }
+        @media print { .toc-fab { display: none; } }
+
+        .back-btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 20px; background: rgba(255,255,255,0.2); color: white; text-decoration: none; border-radius: 8px; font-size: 14px; font-weight: 500; transition: all 0.3s; white-space: nowrap; }
+        .back-btn:hover { background: rgba(255,255,255,0.3); }
+        @media (prefers-color-scheme: dark) {
+            .back-btn { background: rgba(255,255,255,0.12); color: #f1f5f9; }
+            .back-btn:hover { background: rgba(255,255,255,0.22); }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h1>🍔 1084《唐唐汉堡屋》事件与属性命名</h1>
+            <div class="meta">体感经营（汉堡店） · 单人 · 关卡营业制 · 单槽订单（正确/丢弃/漏单） · 计划上线：2026-12-30（暂定） · 事件共 5 个 · <span class="mark-mod">修改</span>2026-12-08 对齐全局标准</div>
+        </div>
+        <a class="back-btn" href="naming_standards.html">&larr; 返回命名规范</a>
+    </div>
+
+    <!-- ===== Event 1: enter_game ===== -->
+    <div class="event-block" id="sec-enter-game">
+        <div class="event-title">enter_game（关卡开始）</div>
+        <div class="event-desc">玩家开始挑战一个新关卡时触发（准备/加载/目标展示阶段不触发，进入营业时上报；支撑看板：关卡进度分母、活跃账号）</div>
+        <table>
+            <colgroup>
+                <col style="width: 245px"><col style="width: 110px"><col style="width: 80px"><col style="width: auto"><col style="width: 200px"><col style="width: 90px">
+            </colgroup>
+            <thead>
+                <tr><th>属性名</th><th>属性显示名</th><th>类型</th><th>说明</th><th>示例</th><th>来源</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><span class="field-name">game_id</span></td><td>游戏ID</td><td><span class="type-tag type-string">文本</span></td><td>产品唯一编号</td><td class="example">1084</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">session_id</span></td><td>会话ID</td><td><span class="type-tag type-string">文本</span></td><td>本地生成 UUID v4（可不带横杠）；单局session_id保持一致，与对应 end_game 及本局全部 mini_game_start / mini_game_end 一致</td><td class="example">853b054e-1f29-4810-91d0-857471542101</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">timestamp</span></td><td>时间戳</td><td><span class="type-tag type-time">时间</span></td><td>事件发生时间（ISO8601，含时区+08:00）</td><td class="example">2026-05-26T09:35:00+08:00</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">game_type</span></td><td>游戏模式</td><td><span class="type-tag type-string">文本</span></td><td>本局游戏模式（数值型文本）：本作无其他模式，默认 0</td><td class="example">0</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr><td><span class="field-name">level_id</span></td><td>关卡ID</td><td><span class="type-tag type-string">文本</span></td><td>关卡唯一标识（数值型文本，关卡总量与目标由配置维护，不固定）</td><td class="example">1</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr><td><span class="field-name">player_number</span></td><td>游戏人数</td><td><span class="type-tag type-string">文本</span></td><td>参与本局的玩家人数（本产品为单人经营，固定上报 1）</td><td class="example">1</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ===== Event 2: end_game ===== -->
+    <div class="event-block" id="sec-end-game">
+        <div class="event-title">end_game（关卡结束）</div>
+        <div class="event-desc">玩家成功通关、失败或放弃关卡时触发（支撑看板：关卡通关进度、难度分析、丢弃餐品率、漏单率、好评星进度）</div>
+        <table>
+            <colgroup>
+                <col style="width: 245px"><col style="width: 110px"><col style="width: 80px"><col style="width: auto"><col style="width: 200px"><col style="width: 90px">
+            </colgroup>
+            <thead>
+                <tr><th>属性名</th><th>属性显示名</th><th>类型</th><th>说明</th><th>示例</th><th>来源</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><span class="field-name">game_id</span></td><td>游戏ID</td><td><span class="type-tag type-string">文本</span></td><td>产品唯一编号</td><td class="example">1084</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">session_id</span></td><td>会话ID</td><td><span class="type-tag type-string">文本</span></td><td>本地生成 UUID v4（可不带横杠）；单局session_id保持一致，与对应 enter_game 及本局全部订单事件一致</td><td class="example">853b054e-1f29-4810-91d0-857471542101</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">timestamp</span></td><td>时间戳</td><td><span class="type-tag type-time">时间</span></td><td>事件发生时间（ISO8601，含时区+08:00）</td><td class="example">2026-05-26T09:41:30+08:00</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">game_type</span></td><td>游戏模式</td><td><span class="type-tag type-string">文本</span></td><td>本局游戏模式（数值型文本）：本作无其他模式，默认 0</td><td class="example">0</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr><td><span class="field-name">level_id</span></td><td>关卡ID</td><td><span class="type-tag type-string">文本</span></td><td>关卡唯一标识（数值型文本，关卡总量与目标由配置维护，不固定）</td><td class="example">1</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr><td><span class="field-name">player_number</span></td><td>游戏人数</td><td><span class="type-tag type-string">文本</span></td><td>参与本局的玩家人数（本产品为单人经营，固定上报 1）</td><td class="example">1</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr><td><span class="field-name"><span class="mark-mod">修改</span>result</span></td><td>通关结果</td><td><span class="type-tag type-string">文本</span></td><td>本局通关/完成结果（数值型文本，对齐标准口径）：0=未完成（失败/放弃） / 1=完成（通关）</td><td class="example">1</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr><td><span class="field-name"><span class="mark-mod">修改</span>good_orders</span></td><td>完成订单数</td><td><span class="type-tag type-int">数值</span></td><td>本局正确出餐完成的订单数量（原 orders_ok）</td><td class="example">14</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+                <tr><td><span class="field-name"><span class="mark-mod">修改</span>bad_orders</span></td><td>丢弃餐品数</td><td><span class="type-tag type-int">数值</span></td><td>本局餐品不符被收走的订单数量（原 orders_wrong，口径随看板改为丢弃餐品）</td><td class="example">2</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+                <tr class="note-row">
+                    <td colspan="6">
+                        <strong>📦 对象组字段：</strong>组合以<strong>订单超时（漏单）</strong>结束时，该订单内的食材组合明细封装在 <code>miss_items</code> 对象数组中（每个对象 = 一次超时订单的完整食材组合，item_id 标识食材、count 为该食材份数）；其余结束方式上报空数组。
+                    </td>
+                </tr>
+                <tr>
+                    <td><span class="field-name"><span class="mark-mod">修改</span>miss_items</span></td>
+                    <td>漏单食材对象组</td>
+                    <td><span class="type-tag type-object">对象组</span></td>
+                    <td>对象数组，每个对象包含 item_id（文本）与 count（数值）；一条记录 = 一次漏单订单的完整食材组合</td>
+                    <td class="example">[{"item_id":1,"count":2},{"item_id":3,"count":1}]</td>
+                    <td><span class="scope-tag scope-project">项目特有</span></td>
+                </tr>
+                <tr class="sub-field"><td><span class="field-name">miss_items.item_id</span></td><td>↳ 食材ID</td><td><span class="type-tag type-string">文本</span></td><td>漏单订单中食材的唯一标识（数值型文本，1~11：1=底包 2=顶包 3=肉饼 4=生菜 5=番茄 6=芝士 7=酸黄瓜 8=薯条 9=可乐 10=橙汁 11=奶昔）</td><td class="example">1</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+                <tr class="sub-field"><td><span class="field-name">miss_items.count</span></td><td>↳ 丢弃数量</td><td><span class="type-tag type-int">数值</span></td><td>该漏单订单中此食材的份数</td><td class="example">2</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+                <tr><td><span class="field-name"><span class="mark-mod">修改</span>clear_count</span></td><td>清盘次数</td><td><span class="type-tag type-int">数值</span></td><td>本局整盘清空（垃圾桶）次数；空盘与教学清盘不计（原 discards）</td><td class="example">1</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+                <tr><td><span class="field-name"><span class="mark-new">新增</span>praise_stars</span></td><td>好评星</td><td><span class="type-tag type-int">数值</span></td><td>本局新增的好评星数量（来源：正确订单/首次通关/配餐订单/连续订单组；好评即时保存，不随本局失败收回）</td><td class="example">7</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ===== Event 3: mini_game_start（组合开始） ===== -->
+    <div class="event-block" id="sec-mini-game-start">
+        <div class="event-title">mini_game_start（组合开始）</div>
+        <div class="event-desc"><span class="mark-mod">修改</span>玩家开始处理一单需求（组合）时触发——一单 = 一次组合（顾客需求→制作→提交/丢弃/超时的完整闭环）。复用标准事件 mini_game_start：<strong>order_id 即订单号</strong>（本局内组合序号，支撑看板：订单分析、订单难度）</div>
+        <table>
+            <colgroup>
+                <col style="width: 245px"><col style="width: 110px"><col style="width: 80px"><col style="width: auto"><col style="width: 200px"><col style="width: 90px">
+            </colgroup>
+            <thead>
+                <tr><th>属性名</th><th>属性显示名</th><th>类型</th><th>说明</th><th>示例</th><th>来源</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><span class="field-name">game_id</span></td><td>游戏ID</td><td><span class="type-tag type-string">文本</span></td><td>产品唯一编号</td><td class="example">1084</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">session_id</span></td><td>会话ID</td><td><span class="type-tag type-string">文本</span></td><td>本地生成 UUID v4（可不带横杠）；单局session_id保持一致，与所属关卡的 enter_game / end_game 一致</td><td class="example">853b054e-1f29-4810-91d0-857471542101</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">timestamp</span></td><td>时间戳</td><td><span class="type-tag type-time">时间</span></td><td>事件发生时间（ISO8601，含时区+08:00）</td><td class="example">2026-05-26T09:36:05+08:00</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">game_type</span></td><td>游戏模式</td><td><span class="type-tag type-string">文本</span></td><td>本局游戏模式（数值型文本）：本作无其他模式，默认 0</td><td class="example">0</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr><td><span class="field-name">order_id</span></td><td>订单号</td><td><span class="type-tag type-string">文本</span></td><td>订单号（数值型文本，本局内订单序号；与对应 mini_game_end 一致）</td><td class="example">3</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ===== Event 4: mini_game_end（组合结束） ===== -->
+    <div class="event-block" id="sec-mini-game-end">
+        <div class="event-title">mini_game_end（组合结束）</div>
+        <div class="event-desc"><span class="mark-mod">修改</span>一个组合结束时触发。结束方式四种：<strong>成功提交 / 关卡超时 / 订单超时（耐心耗尽）/ 丢弃（清盘）</strong>；丢弃时以 discard_items 对象组记录丢弃明细，订单超时（漏单）时以 miss_items 对象组记录该订单食材组合（支撑看板：订单分析、丢弃组合分布、组合耗时）</div>
+        <table>
+            <colgroup>
+                <col style="width: 245px"><col style="width: 110px"><col style="width: 80px"><col style="width: auto"><col style="width: 200px"><col style="width: 90px">
+            </colgroup>
+            <thead>
+                <tr><th>属性名</th><th>属性显示名</th><th>类型</th><th>说明</th><th>示例</th><th>来源</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><span class="field-name">game_id</span></td><td>游戏ID</td><td><span class="type-tag type-string">文本</span></td><td>产品唯一编号</td><td class="example">1084</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">session_id</span></td><td>会话ID</td><td><span class="type-tag type-string">文本</span></td><td>本地生成 UUID v4（可不带横杠）；单局session_id保持一致，与所属关卡的 enter_game / end_game 一致</td><td class="example">853b054e-1f29-4810-91d0-857471542101</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">timestamp</span></td><td>时间戳</td><td><span class="type-tag type-time">时间</span></td><td>事件发生时间（ISO8601，含时区+08:00）</td><td class="example">2026-05-26T09:38:20+08:00</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">game_type</span></td><td>游戏模式</td><td><span class="type-tag type-string">文本</span></td><td>本局游戏模式（数值型文本）：本作无其他模式，默认 0</td><td class="example">0</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr><td><span class="field-name">order_id</span></td><td>订单号</td><td><span class="type-tag type-string">文本</span></td><td>组合唯一标识（数值型文本，本局内组合序号）；与对应 mini_game_start 一致</td><td class="example">3</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr><td><span class="field-name"><span class="mark-mod">修改</span>mini_game_result</span></td><td>组合结果</td><td><span class="type-tag type-string">文本</span></td><td>该组合最终结束方式（数值型文本）：1=成功提交 / 2=丢弃（整盘清空，discard_items 记录丢弃明细） / 3=订单超时（耐心耗尽） / 4=关卡超时（营业时间结束）</td><td class="example">1</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+                <tr><td><span class="field-name">duration</span></td><td>完成耗时</td><td><span class="type-tag type-int">数值</span></td><td>该组合从开始到结束的耗时（秒，整数；= mini_game_end.timestamp − mini_game_start.timestamp）</td><td class="example">135</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+                <tr class="note-row">
+                    <td colspan="6">
+                        <strong>📦 对象组字段：</strong>组合以 <strong>丢弃</strong> 结束时，本次丢弃的食材组合明细封装在 <code>discard_items</code> 对象数组中——<strong>每个对象 = 一次丢弃的完整组合</strong>（item_id 标识食材、count 为该食材份数）；成功提交 / 超时结束时上报空数组。
+                    </td>
+                </tr>
+                <tr>
+                    <td><span class="field-name">discard_items</span></td>
+                    <td>丢弃食材对象组</td>
+                    <td><span class="type-tag type-object">对象组</span></td>
+                    <td>对象数组，每个对象包含 item_id（文本）与 count（数值）；一条记录 = 本次丢弃的完整食材组合</td>
+                    <td class="example">[{"item_id":1,"count":2},{"item_id":4,"count":1}]</td>
+                    <td><span class="scope-tag scope-project">项目特有</span></td>
+                </tr>
+                <tr class="sub-field"><td><span class="field-name">discard_items.item_id</span></td><td>↳ 食材ID</td><td><span class="type-tag type-string">文本</span></td><td>被丢弃食材的唯一标识（数值型文本，1~11：1=底包 2=顶包 3=肉饼 4=生菜 5=番茄 6=芝士 7=酸黄瓜 8=薯条 9=可乐 10=橙汁 11=奶昔）</td><td class="example">1</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+                <tr class="sub-field"><td><span class="field-name">discard_items.count</span></td><td>↳ 丢弃数量</td><td><span class="type-tag type-int">数值</span></td><td>本次丢弃中此食材的份数</td><td class="example">2</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="event-block" id="sec-item-buy">
+        <div class="event-title">item_buy（厨房升级购买）</div>
+        <div class="event-desc"><span class="mark-new">新增</span>玩家在成长中心成功购买厨房升级商品时触发（标准事件复用：储备/效率两类商品；支撑看板：厨房升级购买分布）</div>
+        <table>
+            <colgroup>
+                <col style="width: 245px"><col style="width: 110px"><col style="width: 80px"><col style="width: auto"><col style="width: 200px"><col style="width: 90px">
+            </colgroup>
+            <thead>
+                <tr><th>属性名</th><th>属性显示名</th><th>类型</th><th>说明</th><th>示例</th><th>来源</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><span class="field-name">game_id</span></td><td>游戏ID</td><td><span class="type-tag type-string">文本</span></td><td>产品唯一编号</td><td class="example">1084</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">session_id</span></td><td>会话ID</td><td><span class="type-tag type-string">文本</span></td><td>本地生成 UUID v4（可不带横杠）</td><td class="example">853b054e-1f29-4810-91d0-857471542101</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">timestamp</span></td><td>时间戳</td><td><span class="type-tag type-time">时间</span></td><td>事件发生时间（ISO8601，含时区+08:00）</td><td class="example">2026-05-26T09:50:00+08:00</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">item_type</span></td><td>商品分类</td><td><span class="type-tag type-string">文本</span></td><td>厨房升级商品分类（数值型文本）：1=储备 / 2=效率</td><td class="example">1</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr><td><span class="field-name">item_id</span></td><td>商品ID</td><td><span class="type-tag type-string">文本</span></td><td>购买的商品标识（储备：面包/肉饼/生菜/切片/薯条；效率：切片/生菜/肉饼/薯条/灌装/奶昔）</td><td class="example">1</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+                <tr><td><span class="field-name"><span class="mark-new">新增</span>upgrade_level</span></td><td>升级档位</td><td><span class="type-tag type-int">数值</span></td><td>购买后达到的商品档位（每次购买 +1 档）</td><td class="example">3</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+                <tr><td><span class="field-name">price</span></td><td>购买价格</td><td><span class="type-tag type-int">数值</span></td><td>本次购买消耗的金币数量</td><td class="example">500</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+    <!-- ======== 悬浮目录 ======== -->
+    <div class="toc-fab" id="tocFab">
+        <div class="toc-panel" id="tocPanel">
+            <div class="toc-title">页面目录</div>
+            <a class="toc-link toc-back" href="naming_standards.html">← 返回命名规范</a>
+            <a class="toc-link" href="#sec-enter-game">enter_game</a>
+            <a class="toc-link" href="#sec-end-game">end_game</a>
+            <a class="toc-link" href="#sec-mini-game-start">mini_game_start（订单）</a>
+            <a class="toc-link" href="#sec-mini-game-end">mini_game_end（订单）</a>
+            <a class="toc-link" href="#sec-item-buy">item_buy（厨房升级）</a>
+        </div>
+        <button class="toc-btn" id="tocToggle" title="目录" aria-label="目录">☰</button>
+        <button class="toc-btn" id="tocTop" title="回到顶部" aria-label="回到顶部">↑</button>
+    </div>
+    <script>
+    (function () {
+        var panel  = document.getElementById('tocPanel');
+        var toggle = document.getElementById('tocToggle');
+        var topBtn = document.getElementById('tocTop');
+        var STORAGE_KEY = 'naming_toc_open_1084';
+        function setPanel(open) {
+            if (open) { panel.removeAttribute('hidden'); toggle.textContent = '✕'; }
+            else      { panel.setAttribute('hidden', '');   toggle.textContent = '☰'; }
+            try { localStorage.setItem(STORAGE_KEY, open ? '1' : '0'); } catch (e) {}
+        }
+        try {
+            if (localStorage.getItem(STORAGE_KEY) === '0') setPanel(false);
+            else setPanel(true);
+        } catch (e) { setPanel(true); }
+        toggle.addEventListener('click', function () {
+            setPanel(panel.hasAttribute('hidden'));
+        });
+        topBtn.addEventListener('click', function () {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        var links = panel.querySelectorAll('.toc-link[href^="#"]');
+        links.forEach(function (a) {
+            a.addEventListener('click', function (e) {
+                var id = a.getAttribute('href').slice(1);
+                var t = document.getElementById(id);
+                if (t) { e.preventDefault(); t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+            });
+        });
+    })();
+    </script>
+</body>
+</html>
