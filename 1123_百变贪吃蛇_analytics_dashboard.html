@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1123《百变贪吃蛇》数据统计看板</title>
+    <script src="chart.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container { max-width: 1400px; margin: 0 auto; }
+        .header {
+            background: rgba(255,255,255,0.95);
+            border-radius: 16px; padding: 24px 32px; margin-bottom: 24px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
+        }
+        .header h1 { font-size: 26px; color: #1a1a2e; margin-bottom: 8px; }
+        .header .subtitle { color: #666; font-size: 14px; }
+        .header .subtitle span { margin-right: 20px; }
+        .back-btn {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 10px 20px; background: linear-gradient(135deg, #0ea5e9, #6366f1);
+            color: #fff; text-decoration: none; border-radius: 10px;
+            font-size: 14px; font-weight: 600; transition: all 0.3s; white-space: nowrap;
+        }
+        .back-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(99,102,241,0.4); }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 24px; }
+        .stat-card { background: rgba(255,255,255,0.95); border-radius: 16px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); transition: transform 0.3s ease; }
+        .stat-card:hover { transform: translateY(-4px); }
+        .stat-card .label { font-size: 13px; color: #666; margin-bottom: 8px; }
+        .stat-card .value { font-size: 32px; font-weight: 700; color: #1a1a2e; margin-bottom: 8px; }
+        .stat-card .change { font-size: 13px; padding: 4px 8px; border-radius: 4px; display: inline-block; }
+        .stat-card .change.positive { background: #e6f7ed; color: #52c41a; }
+        .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 20px; margin-bottom: 24px; }
+        .chart-card { background: rgba(255,255,255,0.95); border-radius: 16px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+        .chart-card h3 { font-size: 17px; color: #1a1a2e; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 2px solid #f0f0f0; }
+        .chart-container { position: relative; height: 320px; width: 100%; min-width: 0; }
+        .legend-inline { font-size: 12px; color: #888; margin: -10px 0 14px; }
+        .filter-select { margin-bottom: 14px; padding: 8px 12px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 13px; color: #1a1a2e; background: #fff; cursor: pointer; }
+        .table-card { background: rgba(255,255,255,0.95); border-radius: 16px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); margin-bottom: 24px; }
+        .table-card h3 { font-size: 17px; color: #1a1a2e; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 2px solid #f0f0f0; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid #f0f0f0; }
+        th { font-weight: 600; color: #666; font-size: 13px; background: #fafafa; }
+        td { color: #333; }
+        tr:hover { background: #fafafa; }
+        .footer { text-align: center; color: rgba(255,255,255,0.85); font-size: 13px; margin-top: 40px; padding-bottom: 20px; }
+        @media (max-width: 768px) { .charts-grid { grid-template-columns: 1fr; } .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+        .toc-fab { position: fixed; right: 20px; bottom: 20px; z-index: 900; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+        .toc-btn { width: 42px; height: 42px; border-radius: 50%; cursor: pointer; background: #ffffff; color: #1a1a2e; border: 1px solid #e2e8f0; box-shadow: 0 2px 10px rgba(0,0,0,0.08); font-size: 15px; line-height: 1; display: flex; align-items: center; justify-content: center; transition: background .15s, border-color .15s; }
+        .toc-btn:hover { background: #f1f5f9; border-color: #6366f1; }
+        .toc-panel { width: 210px; padding: 8px; border-radius: 12px; background: #ffffff; border: 1px solid #e2e8f0; box-shadow: 0 2px 10px rgba(0,0,0,0.08); max-height: 70vh; overflow: auto; }
+        .toc-panel[hidden] { display: none; }
+        .toc-title { font-size: 11px; color: #666; padding: 4px 8px 6px; letter-spacing: .5px; font-weight: 600; }
+        .toc-link { display: block; padding: 7px 10px; border-radius: 8px; color: #1a1a2e; text-decoration: none; font-size: 13px; border-left: 2px solid transparent; }
+        .toc-link:hover { background: #f1f5f9; }
+        .toc-link.active { color: #6366f1; border-left-color: #6366f1; background: #f1f5f9; }
+        .toc-back { margin-bottom: 6px; border-bottom: 1px solid #e2e8f0; border-radius: 8px 8px 0 0; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div>
+            <h1>🐍 百变贪吃蛇 - 数据统计看板</h1>
+            <div class="subtitle">
+                <span>📅 统计周期：2026-11-30 至 2026-12-13</span>
+                <span>🎮 game_id：1123</span>
+                <span>📌 单局 120 秒 · 8 蛇（1~2 真人 + AI） · 模拟数值</span>
+            </div>
+        </div>
+        <a class="back-btn" href="index.html">← 返回看板总览</a>
+    </div>
+
+    <!-- ===== KPI ===== -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="label">总对局数</div>
+            <div class="value">18,640</div>
+            <div class="change positive">↑ 6.2% 较上周</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">活跃账号</div>
+            <div class="value">4,180</div>
+            <div class="change positive">↑ 3.4% 较上周</div>
+        </div>
+    </div>
+
+    <!-- ===== 局内行为分析 ===== -->
+    <div class="charts-grid">
+        <div class="chart-card">
+            <h3 id="sec-1">🐍 结算长度分布（行为分四档口径）</h3>
+            <div class="legend-inline">对局数按结束长度分桶（<100 / 100~149 / 150~199 / ≥200 节）· 对齐大魔王行为分「结算长度」四档</div>
+            <select id="lengthModeFilter" onchange="updateLengthModeChart(this.value)" class="filter-select" style="width:100%;">
+                <option value="大魔王" selected>大魔王（计分）</option>
+                <option value="普通模式">普通模式</option>
+                <option value="双人分屏">双人分屏</option>
+            </select>
+            <div class="chart-container" style="height: 380px;">
+                <canvas id="lengthChart"></canvas>
+            </div>
+        </div>
+        <div class="chart-card">
+            <h3 id="sec-2">💀 死亡原因分布</h3>
+            <div class="legend-inline">次数占比 · 撞墙/被撞死/正面对撞同归/岩浆灼烧（大魔王）；自撞默认关闭不计</div>
+            <select id="deathModeFilter" onchange="updateDeathModeChart(this.value)" class="filter-select" style="width:100%;">
+                <option value="大魔王" selected>大魔王（计分）</option>
+                <option value="普通模式">普通模式</option>
+                <option value="双人分屏">双人分屏</option>
+            </select>
+            <div class="chart-container" style="height: 380px;">
+                <canvas id="deathChart"></canvas>
+            </div>
+        </div>
+        <div class="chart-card">
+            <h3 id="sec-3">🎒 道具拾取分布（7 类）</h3>
+            <div class="legend-inline">各道具场均拾取次数 · 道具池恒 9 个、被捡后 5 秒补·优先补稀缺类</div>
+            <select id="itemModeFilter" onchange="updateItemModeChart(this.value)" class="filter-select" style="width:100%;">
+                <option value="大魔王" selected>大魔王（计分）</option>
+                <option value="普通模式">普通模式</option>
+                <option value="双人分屏">双人分屏</option>
+            </select>
+            <div class="chart-container" style="height: 380px;">
+                <canvas id="itemChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="charts-grid">
+        <div class="chart-card">
+            <h3 id="sec-5">🏆 段位分布（青铜 → 王者）</h3>
+            <div class="legend-inline">活跃账号段位分布（王者含满级星口径：18000 分起 0 星，每 +1000 分 +1 星，68,000 封顶 50 星）</div>
+            <div class="chart-container" style="height: 380px;">
+                <canvas id="rankChart"></canvas>
+            </div>
+        </div>
+        <div class="chart-card">
+            <h3 id="sec-6">🎮 模式占比</h3>
+            <div class="legend-inline">大魔王（计分排位）/ 普通模式（不计分）/ 双人分屏 · 计分门槛：有效对局 ≥60 秒</div>
+            <div class="chart-container" style="height: 380px;">
+                <canvas id="modeChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 对抗与 AI ===== -->
+    <div class="charts-grid">
+        <div class="chart-card">
+            <h3 id="sec-7">⚔️ 对抗行为（场均次数）</h3>
+            <div class="legend-inline">正面吞并 / 击杀（侧撞、毒刺反杀）/ 被击杀 · 验证「只吃豆拿不到第一」红线（吞并为主要拉开差距手段）</div>
+            <select id="modeFilter" onchange="updateCombatChart(this.value)" class="filter-select" style="width:100%;">
+                <option value="大魔王" selected>大魔王（计分）</option>
+                <option value="普通模式">普通模式</option>
+                <option value="双人分屏">双人分屏</option>
+            </select>
+            <div class="chart-container" style="height: 380px;">
+                <canvas id="combatChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 最受欢迎皮肤 Top10 ===== -->
+    <div class="charts-grid">
+        <div class="chart-card">
+            <h3 id="sec-10">🎨 最受欢迎皮肤 Top10（按选择人数）</h3>
+            <div class="legend-inline">统计口径：enter_game 的 user_info.skin_id（本局选择的蛇头角色皮肤，11 款可选，玩家优先选、AI 不计）· 按选择账号数取 Top10</div>
+            <div class="chart-container" style="height: 380px;">
+                <canvas id="skinChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 明细表 ===== -->
+    <div class="table-card">
+        <h3 id="sec-9">📋 对局详细数据（按模式汇总 · 统计周期 2026-11-30 至 12-13）</h3>
+        </select>
+        <table>
+            <thead>
+                <tr>
+                    <th>模式</th>
+                    <th>对局数</th>
+                    <th>场均时长(秒)</th>
+                    <th>场均最高长度(节)</th>
+                    <th>场均吞并</th>
+                    <th>场均死亡</th>
+                    <th>撞墙占比</th>
+                    <th>道具拾取/局</th>
+                    <th>场均积分变化</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>大魔王（计分）</td><td>10,580</td><td>88</td><td>146</td><td>2.0</td><td>2.3</td><td>40%</td><td>2.7</td><td>+14</td></tr>
+                <tr><td>普通模式</td><td>5,620</td><td>82</td><td>135</td><td>1.4</td><td>2.6</td><td>47%</td><td>2.3</td><td>—</td></tr>
+                <tr><td>双人分屏</td><td>2,440</td><td>89</td><td>137</td><td>1.5</td><td>2.7</td><td>44%</td><td>2.4</td><td>—</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="footer">🐍 百变贪吃蛇数据统计看板 · game_id 1123 · 数据更新于 2026-12-13 · 模拟数值 · 单局 120 秒 · 8 蛇竞技</div>
+</div>
+
+<script>
+// ===== 数据 =====
+// 结算长度分布（对局数）
+// 结算长度分布（按模式）：对局数
+const LENGTH_BY_MODE = {
+  '大魔王': [2010, 3460, 2240, 1140],
+  '普通模式': [1710, 2210, 1660, 760],
+  '双人分屏': [760, 1150, 990, 550]
+};
+
+// 死亡原因（按模式）：次数
+const DEATH_BY_MODE = {
+  '大魔王': [6120, 4890, 1720, 1840],
+  '普通模式': [4130, 3080, 1090, 0],
+  '双人分屏': [1640, 2490, 400, 0]
+};
+
+// 道具拾取（按模式）：场均次数
+const ITEM_BY_MODE = {
+  '大魔王': [1.31, 1.02, 0.91, 0.76, 0.73, 0.68, 0.57],
+  '普通模式': [1.18, 0.94, 0.81, 0.68, 0.65, 0.60, 0.47],
+  '双人分屏': [1.21, 0.96, 0.84, 0.70, 0.67, 0.62, 0.49]
+};
+
+const LENGTH_LABELS = ['<100 节', '100~149 节', '150~199 节', '≥200 节'];
+const DEATH_LABELS = ['撞边界墙', '被撞死', '正面对撞（同归）', '岩浆灼烧（大魔王）'];
+const ITEM_LABELS = ['加速', '磁铁', '护盾', '轻身', '锐角', '贪食', '毒刺'];
+
+// 段位分布
+const RANK_LABELS = ['青铜', '白银', '黄金', '铂金', '钻石', '王者'];
+const RANK_DATA = [1620, 1140, 720, 430, 200, 70];
+
+// 模式占比
+const MODE_LABELS = ['大魔王（计分）', '普通模式', '双人分屏'];
+const MODE_DATA = [10580, 5620, 2440];
+
+
+// 最受欢迎皮肤 Top10（enter_game.user_info.skin_id 按选择账号数）
+const SKIN_LABELS = ['角色 01', '角色 02', '角色 03', '角色 04', '角色 05', '角色 06', '角色 07', '角色 08', '角色 09', '角色 10'];
+const SKIN_DATA = [1286, 1142, 1068, 964, 902, 836, 774, 698, 642, 586];
+
+// 对抗行为（按模式筛选：场均次数）
+const COMBAT_BY_MODE = {
+  '大魔王': { labels: ['正面吞并', '击杀', '被击杀'], data: [2.0, 1.0, 1.5] },
+  '普通模式': { labels: ['正面吞并', '击杀', '被击杀'], data: [1.5, 0.8, 1.3] },
+  '双人分屏': { labels: ['正面吞并', '击杀', '被击杀'], data: [1.9, 0.9, 1.3] }
+};
+
+// 模式筛选下拉通用选项
+const MODE_FILTER_OPTIONS = ['大魔王', '普通模式', '双人分屏'];
+
+
+// ===== 值直显插件 =====
+const barValuePlugin = {
+    id: 'barValue',
+    afterDatasetsDraw: function(chart) {
+        try {
+            var horizontal = chart.options.indexAxis === 'y';
+            var suffix = (chart.options.plugins && chart.options.plugins.barValueSuffix && chart.options.plugins.barValueSuffix.value) || '';
+            chart.data.datasets.forEach(function(ds, i) {
+                var meta = chart.getDatasetMeta(i);
+                if (!meta || !meta.data) return;
+                meta.data.forEach(function(bar, j) {
+                    if (!bar) return;
+                    var val = ds.data[j];
+                    if (val === undefined || val === null) return;
+                    if (bar.x === undefined || bar.y === undefined || bar.x === null || bar.y === null) return;
+                    var ctx = chart.ctx;
+                    ctx.save();
+                    ctx.fillStyle = '#1a1a2e'; ctx.font = '600 12px sans-serif';
+                    var fmt = function (v) { return (Math.abs(v) >= 100 || v % 1 === 0) ? String(Math.round(v)) : v.toFixed(1); };
+                    if (horizontal) { ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(fmt(val) + suffix, bar.x + 8, bar.y); }
+                    else { ctx.textAlign = 'center'; ctx.fillText(fmt(val) + suffix, bar.x, bar.y - 7); }
+                    ctx.restore();
+                });
+            });
+        } catch (e) { /* 值直显失败不影响图表本体渲染 */ }
+    }
+};
+
+// ===== 生成器（全页纵向统一） =====
+function makeBarV(canvasId, labels, data, label, color, suffix, extra) {
+    var suggestedMax = Math.max.apply(null, data) * 1.28;
+    var ds = { label: label, data: data, backgroundColor: color, borderRadius: 5, barThickness: 46 };
+    return new Chart(document.getElementById(canvasId), {
+        type: 'bar',
+        data: { labels: labels, datasets: [ds] },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false }, barValueSuffix: { value: suffix } },
+            scales: {
+                x: { grid: { display: false }, ticks: { autoSkip: false, font: { size: 10 }, maxRotation: 45, minRotation: 0 } },
+                y: (extra && extra.yMax)
+                    ? { beginAtZero: true, max: extra.yMax, ticks: { stepSize: extra.stepSize || 2 }, grid: { color: '#f0f0f0' } }
+                    : { beginAtZero: true, suggestedMax: suggestedMax, grid: { color: '#f0f0f0' } }
+            }
+        },
+        plugins: [barValuePlugin]
+    });
+}
+// 分组柱状（多 series 共用坐标系）
+function makeGroupV(canvasId, labels, datasets, suffix) {
+    var maxVal = 0;
+    datasets.forEach(function(ds) { maxVal = Math.max(maxVal, Math.max.apply(null, ds.data)); });
+    return new Chart(document.getElementById(canvasId), {
+        type: 'bar',
+        data: { labels: labels, datasets: datasets },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { position: 'top', labels: { padding: 10, font: { size: 12 } } }, barValueSuffix: { value: suffix } },
+            scales: {
+                x: { grid: { display: false }, ticks: { autoSkip: false, font: { size: 10 }, maxRotation: 45, minRotation: 0 } },
+                y: { beginAtZero: true, suggestedMax: maxVal * 1.28, grid: { color: '#f0f0f0' } }
+            }
+        },
+        plugins: [barValuePlugin]
+    });
+}
+// 环形占比
+function makeDoughnut(canvasId, labels, data, colors) {
+    return new Chart(document.getElementById(canvasId), {
+        type: 'doughnut',
+        data: { labels: labels, datasets: [{ data: data, backgroundColor: colors, borderWidth: 2, borderColor: '#fff' }] },
+        options: {
+            responsive: true, maintainAspectRatio: false, cutout: '55%',
+            plugins: { legend: { position: 'right', labels: { padding: 12, font: { size: 12 } } } }
+        }
+    });
+}
+
+// ===== 实例化 =====
+const lengthChart = makeBarV('lengthChart', LENGTH_LABELS, LENGTH_BY_MODE['大魔王'], '对局数', '#0ea5e9', '局');
+function updateLengthModeChart(mode) {
+    lengthChart.data.datasets[0].data = LENGTH_BY_MODE[mode] || LENGTH_BY_MODE['大魔王'];
+    lengthChart.update();
+}
+const deathChart = makeBarV('deathChart', DEATH_LABELS, DEATH_BY_MODE['大魔王'], '死亡次数', '#ef4444', '次');
+function updateDeathModeChart(mode) {
+    deathChart.data.datasets[0].data = DEATH_BY_MODE[mode] || DEATH_BY_MODE['大魔王'];
+    deathChart.update();
+}
+const itemChart = makeBarV('itemChart', ITEM_LABELS, ITEM_BY_MODE['大魔王'], '场均拾取', '#f59e0b', '次');
+function updateItemModeChart(mode) {
+    itemChart.data.datasets[0].data = ITEM_BY_MODE[mode] || ITEM_BY_MODE['大魔王'];
+    itemChart.update();
+}
+const rankChart = makeBarV('rankChart', RANK_LABELS, RANK_DATA, '账号数', '#8b5cf6', '人');
+const modeChart = makeDoughnut('modeChart', MODE_LABELS, MODE_DATA, ['#6366f1', '#0ea5e9', '#f59e0b']);
+const combatChart = makeBarV('combatChart', COMBAT_BY_MODE['大魔王'].labels, COMBAT_BY_MODE['大魔王'].data, '场均次数', '#14b8a6', '次');
+
+function updateCombatChart(mode) {
+    var d = COMBAT_BY_MODE[mode] || COMBAT_BY_MODE['大魔王'];
+    combatChart.data.labels = d.labels;
+    combatChart.data.datasets[0].data = d.data;
+    combatChart.update();
+}
+
+
+
+// 最受欢迎皮肤 Top10（纵向柱状）
+const skinChart = makeBarV('skinChart', SKIN_LABELS, SKIN_DATA, '选择人数', '#0ea5e9', '人');
+
+// ===== 响应式处理 =====
+window.addEventListener('resize', function() {
+    [lengthChart, deathChart, itemChart, rankChart, modeChart, combatChart, skinChart].forEach(function(c) {
+        if (c && c.resize) c.resize();
+    });
+});
+</script>
+
+    <!-- ======== 悬浮目录 ======== -->
+    <div class="toc-fab" id="tocFab">
+        <div class="toc-panel" id="tocPanel">
+            <div class="toc-title">页面目录</div>
+            <a class="toc-link toc-back" href="index.html">← 返回看板总览</a>
+            <a class="toc-link" href="#sec-1">结算长度分布</a>
+            <a class="toc-link" href="#sec-2">死亡原因分布</a>
+            <a class="toc-link" href="#sec-3">道具拾取分布</a>
+            <a class="toc-link" href="#sec-5">段位分布</a>
+            <a class="toc-link" href="#sec-6">模式占比</a>
+            <a class="toc-link" href="#sec-7">对抗行为</a>
+            <a class="toc-link" href="#sec-10">最受欢迎皮肤 Top10</a>
+            <a class="toc-link" href="#sec-9">对局详细数据</a>
+        </div>
+        <button class="toc-btn" id="tocToggle" title="目录" aria-label="目录">☰</button>
+        <button class="toc-btn" id="tocTop" title="回到顶部" aria-label="回到顶部">↑</button>
+    </div>
+    <script>
+    (function () {
+        var panel  = document.getElementById('tocPanel');
+        var toggle = document.getElementById('tocToggle');
+        var topBtn = document.getElementById('tocTop');
+        var STORAGE_KEY = 'index_toc_open_1123';
+        function setPanel(open) {
+            if (open) { panel.removeAttribute('hidden'); toggle.textContent = '✕'; }
+            else      { panel.setAttribute('hidden', '');   toggle.textContent = '☰'; }
+            try { localStorage.setItem(STORAGE_KEY, open ? '1' : '0'); } catch (e) {}
+        }
+        try {
+            if (localStorage.getItem(STORAGE_KEY) === '0') setPanel(false);
+            else setPanel(true);
+        } catch (e) { setPanel(true); }
+        toggle.addEventListener('click', function () {
+            setPanel(panel.hasAttribute('hidden'));
+        });
+        topBtn.addEventListener('click', function () {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        var links = panel.querySelectorAll('.toc-link[href^="#"]');
+        links.forEach(function (a) {
+            a.addEventListener('click', function (e) {
+                var id = a.getAttribute('href').slice(1);
+                var t = document.getElementById(id);
+                if (t) { e.preventDefault(); t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+            });
+        });
+        var ids = Array.from(links).map(function (a) { return a.getAttribute('href').slice(1); });
+        if ('IntersectionObserver' in window) {
+            var obs = new IntersectionObserver(function (entries) {
+                entries.forEach(function (en) {
+                    if (en.isIntersecting) {
+                        links.forEach(function (l) { l.classList.remove('active'); });
+                        var hit = panel.querySelector('.toc-link[href="#' + en.target.id + '"]');
+                        if (hit) hit.classList.add('active');
+                    }
+                });
+            }, { rootMargin: '-30% 0px -60% 0px' });
+            ids.forEach(function (id) { var el = document.getElementById(id); if (el) obs.observe(el); });
+        }
+    })();
+    </script>
+</body>
+</html>
