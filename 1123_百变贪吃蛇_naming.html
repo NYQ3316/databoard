@@ -172,7 +172,7 @@
     <div class="header">
         <div>
             <h1>🐍 1123《百变贪吃蛇》事件与属性命名</h1>
-            <div class="meta">io 体感竞技 · 1~2 真人 + AI 补满 8 蛇 · 单局 120 秒 · 长度排名 · 大魔王模式计分排位 · 事件共 6 个 · 2026-12-14 对齐全局标准</div>
+            <div class="meta">io 体感竞技 · 1~2 真人 + AI 补满 8 蛇 · 单局 120 秒 · 长度排名 · 大魔王模式计分排位 · 事件共 8 个 · 2026-12-15 新需求同步</div>
         </div>
         <a class="back-btn" href="naming_standards.html">&larr; 返回命名规范</a>
     </div>
@@ -193,7 +193,7 @@
                 <tr><td><span class="field-name">session_id</span></td><td>会话ID</td><td><span class="type-tag type-string">文本</span></td><td>本地生成 UUID v4（可不带横杠）；单局session_id保持一致，与对应 end_game 及本局全部 mini_game_start / mini_game_end 一致</td><td class="example">853b054e-1f29-4810-91d0-857471542101</td><td><span class="scope-tag scope-required">必含</span></td></tr>
                 <tr><td><span class="field-name">timestamp</span></td><td>时间戳</td><td><span class="type-tag type-time">时间</span></td><td>事件发生时间（ISO8601，含时区+08:00）</td><td class="example">2026-05-26T09:35:00+08:00</td><td><span class="scope-tag scope-required">必含</span></td></tr>
                 <tr><td><span class="field-name">user_id</span></td><td>人脸角色ID</td><td><span class="type-tag type-list">列表</span></td><td>本局全部参与玩家的人脸角色ID，元素为文本类型；单人 1 个元素、双人 2 个元素<br>游客按位置号上报：位置1=-1 / 位置2=-2 / 位置3=-3 / 位置4=-4</td><td class="example">["135"] / ["135", "136"]</td><td><span class="scope-tag scope-required">必含</span></td></tr>
-                <tr><td><span class="field-name">game_type</span></td><td>游戏模式</td><td><span class="type-tag type-string">文本</span></td><td>本局游戏模式（数值型文本）：0=普通模式（不计分） / 1=大魔王（计分排位） / 2=双人分屏（不计分）</td><td class="example">1</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr><td><span class="field-name">game_type</span></td><td>游戏模式</td><td><span class="type-tag type-string">文本</span></td><td>本局游戏模式（数值型文本）：0=普通模式（不计分） / 1=大魔王模式（计分）；单双人数看 player_number</td><td class="example">1</td><td><span class="scope-tag scope-common">通用</span></td></tr>
                 <tr><td><span class="field-name">player_number</span></td><td>游戏人数</td><td><span class="type-tag type-string">文本</span></td><td>本局真人玩家人数（数值型文本）：1=单人（1+7 AI） / 2=双人分屏（2+6 AI）</td><td class="example">1 / 2</td><td><span class="scope-tag scope-common">通用</span></td></tr>
                 <tr class="note-row">
                     <td colspan="6">
@@ -209,7 +209,7 @@
                     <td><span class="scope-tag scope-project">项目特有</span></td>
                 </tr>
                 <tr class="sub-field"><td><span class="field-name">user_info.user_id</span></td><td>↳ 人脸角色ID</td><td><span class="type-tag type-string">文本</span></td><td>本局参与玩家的人脸角色ID<br>游客按位置号上报：位置1=-1 / 位置2=-2 / 位置3=-3 / 位置4=-4</td><td class="example">135</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
-                <tr class="sub-field"><td><span class="field-name">user_info.skin_id</span></td><td>↳ 皮肤ID</td><td><span class="type-tag type-string">文本</span></td><td>该玩家本局选择的蛇头角色皮肤标识（数值型文本；11 个可选角色，玩家优先选、AI 从剩余洗牌；只影响外观不影响能力）</td><td class="example">3</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+                <tr class="sub-field"><td><span class="field-name">user_info.skin_id</span></td><td>↳ 皮肤ID</td><td><span class="type-tag type-string">文本</span></td><td>该玩家本局选择的蛇头皮肤标识（数值型文本；19 款皮肤，编号固定、新增从 20 起依次追加：1=震惊 / 2=故障 / 3=几何 / 4=像素 / 5=霓虹 / 6=方块 / 7=默认（经典） / 8=恶魔 / 9=煎蛋 / 10=囧 / 11=南瓜头 / 12=三眼 / 13=扫地机器人 / 14=骰子 / 15=小丑 / 16=小优 / 17=蟹蟹 / 18=八边形 / 19=黑白；只影响外观不影响能力）</td><td class="example">3</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
             </tbody>
         </table>
     </div>
@@ -229,7 +229,7 @@
                 <tr><td><span class="field-name">game_id</span></td><td>游戏ID</td><td><span class="type-tag type-string">文本</span></td><td>产品唯一编号</td><td class="example">1123</td><td><span class="scope-tag scope-required">必含</span></td></tr>
                 <tr><td><span class="field-name">session_id</span></td><td>会话ID</td><td><span class="type-tag type-string">文本</span></td><td>本地生成 UUID v4（可不带横杠）；单局session_id保持一致，与所属局的 enter_game / end_game 一致</td><td class="example">853b054e-1f29-4810-91d0-857471542101</td><td><span class="scope-tag scope-required">必含</span></td></tr>
                 <tr><td><span class="field-name">timestamp</span></td><td>时间戳</td><td><span class="type-tag type-time">时间</span></td><td>事件发生时间（ISO8601，含时区+08:00）</td><td class="example">2026-05-26T09:35:12+08:00</td><td><span class="scope-tag scope-required">必含</span></td></tr>
-                <tr><td><span class="field-name">game_type</span></td><td>游戏模式</td><td><span class="type-tag type-string">文本</span></td><td>本局游戏模式（数值型文本）：0=普通模式 / 1=大魔王 / 2=双人分屏</td><td class="example">1</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr><td><span class="field-name">game_type</span></td><td>游戏模式</td><td><span class="type-tag type-string">文本</span></td><td>本局游戏模式（数值型文本）：0=普通模式 / 1=大魔王模式</td><td class="example">1</td><td><span class="scope-tag scope-common">通用</span></td></tr>
                 <tr><td><span class="field-name">mini_game_id</span></td><td>存活段序号</td><td><span class="type-tag type-string">文本</span></td><td>本局内存活段序号（数值型文本）：首次出生=0，每次复活 +1；与对应 mini_game_end 一致</td><td class="example">2</td><td><span class="scope-tag scope-common">通用</span></td></tr>
                 <tr><td><span class="field-name">user_id</span></td><td>人脸角色ID</td><td><span class="type-tag type-list">列表</span></td><td>本局全部参与玩家的人脸角色ID，元素为文本类型；单人 1 个元素、双人 2 个元素<br>游客按位置号上报：位置1=-1 / 位置2=-2 / 位置3=-3 / 位置4=-4</td><td class="example">["135"] / ["135", "136"]</td><td><span class="scope-tag scope-required">必含</span></td></tr>
             </tbody>
@@ -239,7 +239,7 @@
     <!-- ===== Event 3: mini_game_end（死亡） ===== -->
     <div class="event-block" id="sec-mini-game-end">
         <div class="event-title">mini_game_end（死亡）</div>
-        <div class="event-desc">一个存活段结束时触发（即玩家蛇死亡时）。一条记录 = 一段存活期的汇总：<strong>mini_game_result 记录死亡原因四分类</strong>，user_info 汇总本段吃豆/道具明细（支撑看板：死亡原因分布、道具拾取分布、AI 性格表现）</div>
+        <div class="event-desc">一个存活段结束时触发（即玩家蛇死亡时）。一条记录 = 一段存活期的汇总：<strong>mini_game_result 记录死亡原因七分类</strong>，user_info 汇总本段吃豆/道具明细（支撑看板：死亡原因分布、道具拾取分布、AI 性格表现）</div>
         <table>
             <colgroup>
                 <col style="width: 245px"><col style="width: 110px"><col style="width: 80px"><col style="width: auto"><col style="width: 200px"><col style="width: 90px">
@@ -251,18 +251,18 @@
                 <tr><td><span class="field-name">game_id</span></td><td>游戏ID</td><td><span class="type-tag type-string">文本</span></td><td>产品唯一编号</td><td class="example">1123</td><td><span class="scope-tag scope-required">必含</span></td></tr>
                 <tr><td><span class="field-name">session_id</span></td><td>会话ID</td><td><span class="type-tag type-string">文本</span></td><td>本地生成 UUID v4（可不带横杠）；单局session_id保持一致，与所属局的 enter_game / end_game 一致</td><td class="example">853b054e-1f29-4810-91d0-857471542101</td><td><span class="scope-tag scope-required">必含</span></td></tr>
                 <tr><td><span class="field-name">timestamp</span></td><td>时间戳</td><td><span class="type-tag type-time">时间</span></td><td>事件发生时间（ISO8601，含时区+08:00）</td><td class="example">2026-05-26T09:36:40+08:00</td><td><span class="scope-tag scope-required">必含</span></td></tr>
-                <tr><td><span class="field-name">game_type</span></td><td>游戏模式</td><td><span class="type-tag type-string">文本</span></td><td>本局游戏模式（数值型文本）：0=普通模式 / 1=大魔王 / 2=双人分屏</td><td class="example">1</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr><td><span class="field-name">game_type</span></td><td>游戏模式</td><td><span class="type-tag type-string">文本</span></td><td>本局游戏模式（数值型文本）：0=普通模式 / 1=大魔王模式</td><td class="example">1</td><td><span class="scope-tag scope-common">通用</span></td></tr>
                 <tr><td><span class="field-name">user_id</span></td><td>人脸角色ID</td><td><span class="type-tag type-list">列表</span></td><td>本局全部参与玩家的人脸角色ID，元素为文本类型；单人 1 个元素、双人 2 个元素<br>死亡归属玩家由 user_info.user_id 标识<br>游客按位置号上报：位置1=-1 / 位置2=-2 / 位置3=-3 / 位置4=-4</td><td class="example">["135"] / ["135", "136"]</td><td><span class="scope-tag scope-required">必含</span></td></tr>
                 <tr><td><span class="field-name">mini_game_id</span></td><td>存活段序号</td><td><span class="type-tag type-string">文本</span></td><td>本局内存活段序号（数值型文本）：首次出生=0，每次复活 +1；与对应 mini_game_start 一致</td><td class="example">2</td><td><span class="scope-tag scope-common">通用</span></td></tr>
-                <tr><td><span class="field-name">mini_game_result</span></td><td>死亡原因</td><td><span class="type-tag type-string">文本</span></td><td>本存活段结束原因（数值型文本，死亡原因四分类）：1=被撞死（撞别人身体） / 2=撞边界墙 / 3=正面对撞同归 / 4=岩浆灼烧（大魔王限定）</td><td class="example">2</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+                <tr><td><span class="field-name">mini_game_result</span></td><td>死亡原因</td><td><span class="type-tag type-string">文本</span></td><td>本存活段结束原因（数值型文本，死亡原因七分类）：1=被撞死（撞别人身体） / 2=撞边界墙 / 3=正面对撞同归 / 4=岩浆灼烧（大魔王限定） / 5=毒刺反杀 / 6=正面被吞并 / 7=侧撞</td><td class="example">2</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
                 <tr><td><span class="field-name">alive_duration</span></td><td>存活时长</td><td><span class="type-tag type-int">数值</span></td><td>本存活段时长（秒，整数；= mini_game_end.timestamp − mini_game_start.timestamp，扣除保护期）</td><td class="example">34</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
                 <tr><td><span class="field-name">length_gain</span></td><td>长度增量</td><td><span class="type-tag type-int">数值</span></td><td>本存活段内蛇的长度净增长（节；含吃豆与被吞并前的增长，死亡归零前）</td><td class="example">26</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
                 <tr class="note-row">
                     <td colspan="6">
-                        <strong>📦 对象组字段：</strong>该存活段归属玩家及本段内的吃豆与道具拾取明细封装在 <code>user_info</code> 对象数组中——每个对象以 <code>user_id</code> 标识玩家，含吃豆计数（normal_bean / gold_fruit）与七类道具拾取计数（item_accelerate ~ item_thorn，逐道具独立字段）。取值须符合子属性原本的类型约束。
+                        <strong>📦 对象组字段：</strong>该存活段归属玩家及本段内的吃豆与道具拾取明细封装在 <code>user_info</code> 对象数组中——每个对象以 <code>user_id</code> 标识玩家，含吃豆计数（normal_bean / gold_fruit）与十二类道具拾取计数（item_accelerate ~ item_dart，逐道具独立字段，复活清零）。取值须符合子属性原本的类型约束。
                     </td>
                 </tr>
-                <tr><td><span class="field-name">user_info</span></td><td>玩家存活段数据</td><td><span class="type-tag type-object">对象组</span></td><td>对象数组，每个对象包含 user_id（文本）、normal_bean、gold_fruit 与七类道具拾取计数</td><td class="example">[{"user_id":135,"normal_bean":18,"gold_fruit":2,"item_accelerate":2,"item_magnet":1}]</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+                <tr><td><span class="field-name">user_info</span></td><td>玩家存活段数据</td><td><span class="type-tag type-object">对象组</span></td><td>对象数组，每个对象包含 user_id（文本）、normal_bean、gold_fruit 与十二类道具拾取计数</td><td class="example">[{"user_id":135,"normal_bean":18,"gold_fruit":2,"item_accelerate":2,"item_magnet":1}]</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
                 <tr class="sub-field"><td><span class="field-name">user_info.user_id</span></td><td>↳ 人脸角色ID</td><td><span class="type-tag type-string">文本</span></td><td>该存活段归属的玩家角色ID<br>游客按位置号上报：位置1=-1 / 位置2=-2 / 位置3=-3 / 位置4=-4</td><td class="example">135</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
                 <tr class="sub-field"><td><span class="field-name">user_info.normal_bean</span></td><td>↳ 普通豆数</td><td><span class="type-tag type-int">数值</span></td><td>本存活段内吃掉的普通豆数量（每颗长 1 节）</td><td class="example">18</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
                 <tr class="sub-field"><td><span class="field-name">user_info.gold_fruit</span></td><td>↳ 金果数</td><td><span class="type-tag type-int">数值</span></td><td>本存活段内吃掉的金果数量（每颗长 3 节）</td><td class="example">2</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
@@ -273,6 +273,11 @@
                 <tr class="sub-field"><td><span class="field-name">user_info.item_sharp</span></td><td>↳ 锐角拾取数</td><td><span class="type-tag type-int">数值</span></td><td>本存活段内拾取「锐角」道具的次数（道具ID 5）</td><td class="example">2</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
                 <tr class="sub-field"><td><span class="field-name">user_info.item_gluttony</span></td><td>↳ 贪食拾取数</td><td><span class="type-tag type-int">数值</span></td><td>本存活段内拾取「贪食」道具的次数（道具ID 6）</td><td class="example">2</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
                 <tr class="sub-field"><td><span class="field-name">user_info.item_thorn</span></td><td>↳ 毒刺拾取数</td><td><span class="type-tag type-int">数值</span></td><td>本存活段内拾取「毒刺」道具的次数（道具ID 7）</td><td class="example">2</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+                <tr class="sub-field"><td><span class="field-name">user_info.item_repulsion</span></td><td>↳ 排斥拾取数</td><td><span class="type-tag type-int">数值</span></td><td>本存活段内拾取「排斥」道具的次数（道具ID 8；每类单独记录，复活清零）</td><td class="example">1</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+                <tr class="sub-field"><td><span class="field-name">user_info.item_stealth</span></td><td>↳ 隐身拾取数</td><td><span class="type-tag type-int">数值</span></td><td>本存活段内拾取「隐身」道具的次数（道具ID 9；每类单独记录，复活清零）</td><td class="example">1</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+                <tr class="sub-field"><td><span class="field-name">user_info.item_dpad</span></td><td>↳ 圆饼十字键拾取数</td><td><span class="type-tag type-int">数值</span></td><td>本存活段内拾取「圆饼十字键」道具的次数（道具ID 10；每类单独记录，复活清零）</td><td class="example">1</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+                <tr class="sub-field"><td><span class="field-name">user_info.item_stun_bomb</span></td><td>↳ 震撼弹拾取数</td><td><span class="type-tag type-int">数值</span></td><td>本存活段内拾取「震撼弹」道具的次数（道具ID 11；每类单独记录，复活清零）</td><td class="example">1</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+                <tr class="sub-field"><td><span class="field-name">user_info.item_dart</span></td><td>↳ 飞镖拾取数</td><td><span class="type-tag type-int">数值</span></td><td>本存活段内拾取「飞镖」道具的次数（道具ID 12；每类单独记录，复活清零）</td><td class="example">1</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
             </tbody>
         </table>
     </div>
@@ -292,7 +297,7 @@
                 <tr><td><span class="field-name">user_id</span></td><td>人脸角色ID</td><td><span class="type-tag type-list">列表</span></td><td>本局全部参与玩家的人脸角色ID，元素为文本类型；单人 1 个元素、双人 2 个元素<br>游客按位置号上报：位置1=-1 / 位置2=-2 / 位置3=-3 / 位置4=-4</td><td class="example">["135"] / ["135", "136"]</td><td><span class="scope-tag scope-required">必含</span></td></tr>
                 <tr><td><span class="field-name">session_id</span></td><td>会话ID</td><td><span class="type-tag type-string">文本</span></td><td>本地生成 UUID v4（可不带横杠）；单局session_id保持一致，与对应 enter_game / end_game 一致</td><td class="example">853b054e-1f29-4810-91d0-857471542101</td><td><span class="scope-tag scope-required">必含</span></td></tr>
                 <tr><td><span class="field-name">timestamp</span></td><td>时间戳</td><td><span class="type-tag type-time">时间</span></td><td>事件发生时间（ISO8601，含时区+08:00）</td><td class="example">2026-05-26T09:36:00+08:00</td><td><span class="scope-tag scope-required">必含</span></td></tr>
-                <tr><td><span class="field-name">game_type</span></td><td>游戏模式</td><td><span class="type-tag type-string">文本</span></td><td>本局游戏模式（数值型文本）：0=普通模式 / 1=大魔王 / 2=双人分屏</td><td class="example">1</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr><td><span class="field-name">game_type</span></td><td>游戏模式</td><td><span class="type-tag type-string">文本</span></td><td>本局游戏模式（数值型文本）：0=普通模式 / 1=大魔王模式</td><td class="example">1</td><td><span class="scope-tag scope-common">通用</span></td></tr>
                 <tr><td><span class="field-name">player_number</span></td><td>游戏人数</td><td><span class="type-tag type-string">文本</span></td><td>本局真人玩家人数（数值型文本）：1=单人 / 2=双人分屏</td><td class="example">1 / 2</td><td><span class="scope-tag scope-common">通用</span></td></tr>
             </tbody>
         </table>
@@ -314,7 +319,7 @@
                 <tr><td><span class="field-name">user_id</span></td><td>人脸角色ID</td><td><span class="type-tag type-list">列表</span></td><td>本局全部参与玩家的人脸角色ID，元素为文本类型；单人 1 个元素、双人 2 个元素<br>游客按位置号上报：位置1=-1 / 位置2=-2 / 位置3=-3 / 位置4=-4</td><td class="example">["135"] / ["135", "136"]</td><td><span class="scope-tag scope-required">必含</span></td></tr>
                 <tr><td><span class="field-name">session_id</span></td><td>会话ID</td><td><span class="type-tag type-string">文本</span></td><td>本地生成 UUID v4（可不带横杠）；单局session_id保持一致，与对应 enter_game / end_game 一致</td><td class="example">853b054e-1f29-4810-91d0-857471542101</td><td><span class="scope-tag scope-required">必含</span></td></tr>
                 <tr><td><span class="field-name">timestamp</span></td><td>时间戳</td><td><span class="type-tag type-time">时间</span></td><td>事件发生时间（ISO8601，含时区+08:00）</td><td class="example">2026-05-26T09:36:30+08:00</td><td><span class="scope-tag scope-required">必含</span></td></tr>
-                <tr><td><span class="field-name">game_type</span></td><td>游戏模式</td><td><span class="type-tag type-string">文本</span></td><td>本局游戏模式（数值型文本）：0=普通模式 / 1=大魔王 / 2=双人分屏</td><td class="example">1</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr><td><span class="field-name">game_type</span></td><td>游戏模式</td><td><span class="type-tag type-string">文本</span></td><td>本局游戏模式（数值型文本）：0=普通模式 / 1=大魔王模式</td><td class="example">1</td><td><span class="scope-tag scope-common">通用</span></td></tr>
                 <tr><td><span class="field-name">player_number</span></td><td>游戏人数</td><td><span class="type-tag type-string">文本</span></td><td>本局真人玩家人数（数值型文本）：1=单人 / 2=双人分屏</td><td class="example">1 / 2</td><td><span class="scope-tag scope-common">通用</span></td></tr>
             </tbody>
         </table>
@@ -336,7 +341,7 @@
                 <tr><td><span class="field-name">game_id</span></td><td>游戏ID</td><td><span class="type-tag type-string">文本</span></td><td>产品唯一编号</td><td class="example">1123</td><td><span class="scope-tag scope-required">必含</span></td></tr>
                 <tr><td><span class="field-name">session_id</span></td><td>会话ID</td><td><span class="type-tag type-string">文本</span></td><td>本地生成 UUID v4（可不带横杠）；单局session_id保持一致，与对应 enter_game 及本局全部存活段事件一致</td><td class="example">853b054e-1f29-4810-91d0-857471542101</td><td><span class="scope-tag scope-required">必含</span></td></tr>
                 <tr><td><span class="field-name">timestamp</span></td><td>时间戳</td><td><span class="type-tag type-time">时间</span></td><td>事件发生时间（ISO8601，含时区+08:00）</td><td class="example">2026-05-26T09:37:00+08:00</td><td><span class="scope-tag scope-required">必含</span></td></tr>
-                <tr><td><span class="field-name">game_type</span></td><td>游戏模式</td><td><span class="type-tag type-string">文本</span></td><td>本局游戏模式（数值型文本）：0=普通模式 / 1=大魔王 / 2=双人分屏</td><td class="example">1</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr><td><span class="field-name">game_type</span></td><td>游戏模式</td><td><span class="type-tag type-string">文本</span></td><td>本局游戏模式（数值型文本）：0=普通模式 / 1=大魔王模式</td><td class="example">1</td><td><span class="scope-tag scope-common">通用</span></td></tr>
                 <tr><td><span class="field-name">player_number</span></td><td>游戏人数</td><td><span class="type-tag type-string">文本</span></td><td>本局真人玩家人数（数值型文本）：1=单人 / 2=双人分屏</td><td class="example">1 / 2</td><td><span class="scope-tag scope-common">通用</span></td></tr>
                 <tr><td><span class="field-name">user_id</span></td><td>人脸角色ID</td><td><span class="type-tag type-list">列表</span></td><td>本局全部参与玩家的人脸角色ID，元素为文本类型；单人 1 个元素、双人 2 个元素<br>游客按位置号上报：位置1=-1 / 位置2=-2 / 位置3=-3 / 位置4=-4</td><td class="example">["135"] / ["135", "136"]</td><td><span class="scope-tag scope-required">必含</span></td></tr>
                 <tr class="note-row">
@@ -352,8 +357,55 @@
                 <tr class="sub-field"><td><span class="field-name">user_info.devour_count</span></td><td>↳ 正面吞并</td><td><span class="type-tag type-int">数值</span></td><td>本局该玩家正面吞并对手的次数（行为分维度口径：0 / 1 / 2 / ≥3；侧撞、围杀不算）</td><td class="example">2</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
                 <tr class="sub-field"><td><span class="field-name">user_info.kill_count</span></td><td>↳ 击杀次数</td><td><span class="type-tag type-int">数值</span></td><td>本局该玩家造成的击杀次数（对方撞到自己身体、毒刺反杀等）</td><td class="example">1</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
                 <tr class="sub-field"><td><span class="field-name">user_info.item_count</span></td><td>↳ 拾取道具数</td><td><span class="type-tag type-int">数值</span></td><td>本局该玩家拾取道具总次数（标准 item_count；行为分维度口径：0~4 / ≥5；吃豆不算）</td><td class="example">5</td><td><span class="scope-tag scope-common">通用</span></td></tr>
-                <tr class="sub-field"><td><span class="field-name">user_info.score_change</span></td><td>↳ 积分变化</td><td><span class="type-tag type-int">数值</span></td><td>本局该玩家积分变化 Δ（名次分+行为分，范围 −35~+150；仅大魔王模式计分，普通/双人上报 0）</td><td class="example">42</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+                <tr class="sub-field"><td><span class="field-name">user_info.score_change</span></td><td>↳ 积分变化</td><td><span class="type-tag type-int">数值</span></td><td>本局该玩家积分变化 Δ（名次分+行为分，范围 −35~+150；普通模式统一填 0；大魔王模式无论单人还是双人，均按每名玩家实际积分变化填报）</td><td class="example">42</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
                 <tr class="sub-field"><td><span class="field-name">user_info.player_rank</span></td><td>↳ 玩家名次</td><td><span class="type-tag type-int">数值</span></td><td>结算名次（1~8，按结束长度降序；标准 player_rank）</td><td class="example">1</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ===== Event 7: skin_buy（金币购买皮肤，标准事件） ===== -->
+    <div class="event-block" id="sec-skin-buy">
+        <div class="event-title">skin_buy（金币购买皮肤）</div>
+        <div class="event-desc">正式钱包每笔成功购买记录一次；游客、测试钱包、取消和失败交易不报（标准事件复用：外观购买）</div>
+        <table>
+            <colgroup>
+                <col style="width: 245px"><col style="width: 110px"><col style="width: 80px"><col style="width: auto"><col style="width: 200px"><col style="width: 90px">
+            </colgroup>
+            <thead>
+                <tr><th>属性名</th><th>属性显示名</th><th>类型</th><th>说明</th><th>示例</th><th>来源</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><span class="field-name">game_id</span></td><td>游戏ID</td><td><span class="type-tag type-string">文本</span></td><td>产品唯一编号</td><td class="example">1123</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">user_id</span></td><td>人脸角色ID</td><td><span class="type-tag type-list">列表</span></td><td>本局全部参与玩家的人脸角色ID，元素为文本类型；本事件仅实际买家<br>游客按位置号上报：位置1=-1 / 位置2=-2 / 位置3=-3 / 位置4=-4</td><td class="example">["135"]</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">timestamp</span></td><td>时间戳</td><td><span class="type-tag type-time">时间</span></td><td>成交时间（ISO8601，含时区+08:00）</td><td class="example">2026-05-26T10:02:15+08:00</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">skin_id</span></td><td>皮肤ID</td><td><span class="type-tag type-string">文本</span></td><td>购买的皮肤数字编号（1~19，同 enter_game 的 skin_id 枚举）</td><td class="example">12</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr><td><span class="field-name">price</span></td><td>购买价格</td><td><span class="type-tag type-int">数值</span></td><td>本笔实际消耗金币</td><td class="example">800</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr><td><span class="field-name">coin_type</span></td><td>货币类型</td><td><span class="type-tag type-string">文本</span></td><td>使用的货币（本作固定 local_shop_coin）</td><td class="example">local_shop_coin</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr><td><span class="field-name">coin_before</span></td><td>扣款前余额</td><td><span class="type-tag type-int">数值</span></td><td>本笔扣款前的共享钱包余额</td><td class="example">2400</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+                <tr><td><span class="field-name">coin_after</span></td><td>扣款后余额</td><td><span class="type-tag type-int">数值</span></td><td>本笔扣款后的共享钱包余额</td><td class="example">1600</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ===== Event 8: skin_unlock（首次段位解锁皮肤） ===== -->
+    <div class="event-block" id="sec-skin-unlock">
+        <div class="event-title">skin_unlock（首次段位解锁皮肤）</div>
+        <div class="event-desc">结算后，同一共享存档每款皮肤首次通过段位解锁时只报一次；双人同时达标只发一条、列出两人；跨段解锁多款时逐款上报；购买、免费获得、恢复旧档和降段后再次达标均不触发</div>
+        <table>
+            <colgroup>
+                <col style="width: 245px"><col style="width: 110px"><col style="width: 80px"><col style="width: auto"><col style="width: 200px"><col style="width: 90px">
+            </colgroup>
+            <thead>
+                <tr><th>属性名</th><th>属性显示名</th><th>类型</th><th>说明</th><th>示例</th><th>来源</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><span class="field-name">game_id</span></td><td>游戏ID</td><td><span class="type-tag type-string">文本</span></td><td>产品唯一编号</td><td class="example">1123</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">user_id</span></td><td>人脸角色ID</td><td><span class="type-tag type-list">列表</span></td><td>本局达到该皮肤解锁条件的玩家，元素为文本类型（双人同时达标列两人）<br>游客按位置号上报：位置1=-1 / 位置2=-2 / 位置3=-3 / 位置4=-4</td><td class="example">["135", "136"]</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">session_id</span></td><td>会话ID</td><td><span class="type-tag type-string">文本</span></td><td>触发解锁的对局 UUID</td><td class="example">853b054e-1f29-4810-91d0-857471542101</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">timestamp</span></td><td>时间戳</td><td><span class="type-tag type-time">时间</span></td><td>首次解锁时间（ISO8601，含时区+08:00）</td><td class="example">2026-05-26T09:37:05+08:00</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">skin_id</span></td><td>皮肤ID</td><td><span class="type-tag type-string">文本</span></td><td>解锁的皮肤数字编号（段位对应：白银=11 南瓜头 / 黄金=12 三眼 / 铂金=13 扫地机器人 / 钻石=14 骰子 / 王者=15 小丑）</td><td class="example">12</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr><td><span class="field-name">unlock_type</span></td><td>解锁类型</td><td><span class="type-tag type-string">文本</span></td><td>解锁途径（数值型文本）：本事件固定 rank（段位解锁）</td><td class="example">rank</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+                <tr><td><span class="field-name">unlock_tier</span></td><td>解锁段位</td><td><span class="type-tag type-string">文本</span></td><td>该皮肤要求的最低段位，使用中文名称（白银 / 黄金 / 铂金 / 钻石 / 王者）</td><td class="example">黄金</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
             </tbody>
         </table>
     </div>
@@ -370,6 +422,8 @@
             <a class="toc-link" href="#sec-pause-game">pause_game（暂停）</a>
             <a class="toc-link" href="#sec-continue-game">continue_game（回到游戏）</a>
             <a class="toc-link" href="#sec-end-game">end_game（结算）</a>
+            <a class="toc-link" href="#sec-skin-buy">skin_buy（购买皮肤）</a>
+            <a class="toc-link" href="#sec-skin-unlock">skin_unlock（段位解锁）</a>
         </div>
         <button class="toc-btn" id="tocToggle" title="目录" aria-label="目录">☰</button>
         <button class="toc-btn" id="tocTop" title="回到顶部" aria-label="回到顶部">↑</button>
