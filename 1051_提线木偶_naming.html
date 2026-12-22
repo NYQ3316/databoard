@@ -89,6 +89,11 @@
         .example { font-family: 'SF Mono', Monaco, monospace; font-size: 12px; color: #595959; word-break: break-all; }
         .sub-field td:first-child { padding-left: 28px; }
         .sub-field .field-name { background: #f0fdf4; color: #166534; }
+
+        /* ======== 调整标注徽章 ======== */
+        .mark-new, .mark-mod { display:inline-block; padding:1px 8px; margin-right:6px; border-radius:4px; font-size:11px; font-weight:600; vertical-align:1px; }
+        .mark-new { background:rgba(82,196,26,0.15); color:#389e0d; }
+        .mark-mod { background:rgba(245,154,35,0.15); color:#d48806; }
     
         /* ======== 深色主题：深蓝夜空 navy（自动跟随系统深浅色） ======== */
         html { color-scheme: light dark; }
@@ -138,6 +143,10 @@
             .scope-tag.scope-new { background: rgba(148,163,184,0.18); color: #cbd5e1; }
             /* 提示行 */
             .note-row, .note-row td { background: #1e293b; color: #fcd34d; }
+
+            /* 调整标注徽章（深色） */
+            .mark-new { background: rgba(82,196,26,0.18); color: #86efac; }
+            .mark-mod { background: rgba(250,204,21,0.18); color: #fcd34d; }
 
             /* 强制覆盖 HTML 内联写死的深色文字 */
             div[style], p[style], span[style], td[style], th[style],
@@ -205,15 +214,16 @@
     <div class="header">
         <div>
             <h1>🪡 1051《提线木偶》事件与属性命名</h1>
-            <div class="meta">体感平台跳跃 · 1~4人 · 挑战模式 / 竞赛模式 · 事件共 4 个</div>
+            <div class="meta">体感平台跳跃 · 1~4人 · 挑战模式 / 竞赛模式 / 登顶模式 · 事件共 6 个</div>
+            <div class="meta" style="margin-top:8px;">📝 <strong>1102 新版本同步</strong>：<span class="mark-mod">修改</span>game_type 扩 2=登顶 / level_id 承载登顶目标关卡 / user_info 新增层数与用时　<span class="mark-new">新增</span>achievement_unlock（成就解锁）/ page_view（功能页面访问）</div>
         </div>
         <a class="back-btn" href="naming_standards.html">&larr; 返回命名规范</a>
     </div>
 
     <!-- ===== Event 1: enter_game ===== -->
     <div class="event-block" id="sec-enter-game">
-        <div class="event-title">enter_game（进入游戏 / 关卡开始）</div>
-        <div class="event-desc">玩家选择模式（挑战/竞赛）、选择关卡/轮次并完成角色选择与准备后，正式开始比赛时触发</div>
+        <div class="event-title">enter_game（进入游戏 / 关卡开始）<span class="mark-mod">修改</span></div>
+        <div class="event-desc">玩家选择模式（挑战/竞赛/登顶）、选择关卡/目标层数/轮次并完成角色选择与准备后，正式开始比赛时触发</div>
         <table>
             <colgroup>
                 <col style="width: 170px">
@@ -231,9 +241,9 @@
                 <tr><td><span class="field-name">user_id</span></td><td>人脸角色ID</td><td><span class="type-tag type-list">列表</span></td><td>所有参与角色ID，元素为文本类型<br>游客按位置号上报：位置1=-1 / 位置2=-2 / 位置3=-3 / 位置4=-4</td><td class="example">["135","136"]</td><td><span class="scope-tag scope-required">必含</span></td></tr>
                 <tr><td><span class="field-name">session_id</span></td><td>会话ID</td><td><span class="type-tag type-string">文本</span></td><td>本地生成 UUID v4（可不带横杠）；单局session_id保持一致</td><td class="example">853b054e-1f29-4810-91d0-857471542101</td><td><span class="scope-tag scope-required">必含</span></td></tr>
                 <tr><td><span class="field-name">timestamp</span></td><td>时间戳</td><td><span class="type-tag type-time">时间</span></td><td>事件发生时间（ISO8601，含时区+08:00）</td><td class="example">2026-05-26T09:35:00+08:00</td><td><span class="scope-tag scope-required">必含</span></td></tr>
-                <tr><td><span class="field-name">game_type</span></td><td>游戏模式</td><td><span class="type-tag type-string">文本</span></td><td>挑战模式 / 竞赛模式</td><td class="example">0=挑战 / 1=竞赛</td><td><span class="scope-tag scope-common">通用</span></td></tr>
-                <tr><td><span class="field-name">player_count</span></td><td>游戏人数</td><td><span class="type-tag type-string">文本</span></td><td>1~4 人</td><td class="example">1 / 2 / 3 / 4</td><td><span class="scope-tag scope-common">通用</span></td></tr>
-                <tr><td><span class="field-name">level_id</span></td><td>关卡ID</td><td><span class="type-tag type-string">文本</span></td><td>挑战模式所选关卡，竞赛模式为空</td><td class="example">level_01（草地第1关）</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+                <tr><td><span class="field-name">game_type</span></td><td><span class="mark-mod">修改</span>游戏模式</td><td><span class="type-tag type-string">文本</span></td><td>挑战模式 / 竞赛模式 / 登顶模式</td><td class="example">0=挑战 / 1=竞赛 / 2=登顶</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr><td><span class="field-name">player_count</span></td><td>游戏人数</td><td><span class="type-tag type-string">文本</span></td><td>1~4 人（登顶模式仅单人，恒为 1）</td><td class="example">1 / 2 / 3 / 4</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr><td><span class="field-name">level_id</span></td><td><span class="mark-mod">修改</span>关卡ID</td><td><span class="type-tag type-string">文本</span></td><td>挑战模式所选关卡；登顶模式为目标关卡 climb_300 / climb_500 / climb_1000；竞赛模式为空</td><td class="example">level_01 / climb_1000</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
                 <tr><td><span class="field-name">round_count</span></td><td>竞赛轮数</td><td><span class="type-tag type-string">文本</span></td><td>竞赛模式所选轮次，挑战模式为空</td><td class="example">3 / 5 / 7</td><td><span class="scope-tag scope-common">通用</span></td></tr>
             </tbody>
         </table>
@@ -241,8 +251,8 @@
 
     <!-- ===== Event 2: end_game ===== -->
     <div class="event-block" id="sec-end-game">
-        <div class="event-title">end_game（退出游戏 / 关卡结束）</div>
-        <div class="event-desc">挑战模式通关或失败 / 竞赛模式所有轮次结束时触发</div>
+        <div class="event-title">end_game（退出游戏 / 关卡结束）<span class="mark-mod">修改</span></div>
+        <div class="event-desc">挑战模式通关或失败 / 竞赛模式所有轮次结束 / 登顶模式到达目标层数（通关）或中途失败时触发</div>
         <table>
             <colgroup>
                 <col style="width: 170px">
@@ -259,9 +269,9 @@
                 <tr><td><span class="field-name">game_id</span></td><td>游戏ID</td><td><span class="type-tag type-string">文本</span></td><td>产品唯一编号</td><td class="example">1051</td><td><span class="scope-tag scope-required">必含</span></td></tr>
                 <tr><td><span class="field-name">session_id</span></td><td>会话ID</td><td><span class="type-tag type-string">文本</span></td><td>本地生成 UUID v4（可不带横杠）；单局session_id保持一致</td><td class="example">853b054e-1f29-4810-91d0-857471542101</td><td><span class="scope-tag scope-required">必含</span></td></tr>
                 <tr><td><span class="field-name">timestamp</span></td><td>时间戳</td><td><span class="type-tag type-time">时间</span></td><td>事件发生时间（ISO8601，含时区+08:00）</td><td class="example">2026-05-26T09:35:00+08:00</td><td><span class="scope-tag scope-required">必含</span></td></tr>
-                <tr><td><span class="field-name">game_type</span></td><td>游戏模式</td><td><span class="type-tag type-string">文本</span></td><td>挑战模式 / 竞赛模式</td><td class="example">0=挑战 / 1=竞赛</td><td><span class="scope-tag scope-common">通用</span></td></tr>
-                <tr><td><span class="field-name">player_count</span></td><td>游戏人数</td><td><span class="type-tag type-string">文本</span></td><td>1~4 人</td><td class="example">1 / 2 / 3 / 4</td><td><span class="scope-tag scope-common">通用</span></td></tr>
-                <tr><td><span class="field-name">level_id</span></td><td>关卡ID</td><td><span class="type-tag type-string">文本</span></td><td>挑战模式关卡ID，竞赛模式为空</td><td class="example">level_01</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+                <tr><td><span class="field-name">game_type</span></td><td><span class="mark-mod">修改</span>游戏模式</td><td><span class="type-tag type-string">文本</span></td><td>挑战模式 / 竞赛模式 / 登顶模式</td><td class="example">0=挑战 / 1=竞赛 / 2=登顶</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr><td><span class="field-name">player_count</span></td><td>游戏人数</td><td><span class="type-tag type-string">文本</span></td><td>1~4 人（登顶模式仅单人，恒为 1）</td><td class="example">1 / 2 / 3 / 4</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr><td><span class="field-name">level_id</span></td><td><span class="mark-mod">修改</span>关卡ID</td><td><span class="type-tag type-string">文本</span></td><td>挑战模式关卡ID；登顶模式为目标关卡 climb_300 / climb_500 / climb_1000；竞赛模式为空</td><td class="example">level_01 / climb_1000</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
                 <tr class="note-row">
                     <td colspan="6">
                         <strong>📦 对象组字段：</strong>以下字段为封装在 <code>user_info</code> 对象组中的各角色结算数据，
@@ -270,10 +280,10 @@
                 </tr>
                 <tr>
                     <td><span class="field-name">user_info</span></td>
-                    <td>各角色结算数据</td>
+                    <td><span class="mark-mod">修改</span>各角色结算数据</td>
                     <td><span class="type-tag type-object">对象组</span></td>
-                    <td>对象数组，每个对象包含 user_id（文本）及各角色的结算数据</td>
-                    <td class="example">[{"user_id":135,"result":1,"total_score":850,"star_rating":3}]</td>
+                    <td>对象数组，每个对象包含 user_id（文本）及各角色的结算数据；登顶模式另报到达层数与用时（排行榜成绩依据）</td>
+                    <td class="example">[{"user_id":135,"result":1,"total_score":850,"star_rating":3,"max_floor":987,"duration":2772}]</td>
                     <td><span class="scope-tag scope-project">项目特有</span></td>
                 </tr>
                 <tr class="sub-field"><td><span class="field-name">user_info.user_id</span></td><td>↳ 角色ID</td><td><span class="type-tag type-string">文本</span></td><td>该玩家的人脸角色标识<br>游客按位置号上报：位置1=-1 / 位置2=-2 / 位置3=-3 / 位置4=-4</td><td class="example">135</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
@@ -281,13 +291,15 @@
                 <tr class="sub-field"><td><span class="field-name">user_info.total_score</span></td><td>↳ 本局得分</td><td><span class="type-tag type-int">数值</span></td><td>挑战模式得分 / 竞赛模式竞技场分数</td><td class="example">850</td><td><span class="scope-tag scope-common">通用</span></td></tr>
                 <tr class="sub-field"><td><span class="field-name">user_info.star_rating</span></td><td>↳ 星星评价</td><td><span class="type-tag type-string">文本</span></td><td>竞赛模式获胜星星数，挑战模式为空</td><td class="example">0 / 1 / 2 / 3</td><td><span class="scope-tag scope-common">通用</span></td></tr>
                 <tr class="sub-field"><td><span class="field-name">user_info.death_count</span></td><td>↳ 死亡次数</td><td><span class="type-tag type-string">文本</span></td><td>本局碰撞机关/敌人导致的失败次数</td><td class="example">2</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr class="sub-field"><td><span class="field-name">user_info.max_floor</span></td><td><span class="mark-new">新增</span>↳ 到达层数</td><td><span class="type-tag type-int">数值</span></td><td>登顶模式上报：本次到达的最高层数；联网排行榜按历史最好成绩排名（层数高者靠前）的数据依据；非登顶模式为空</td><td class="example">987</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+                <tr class="sub-field"><td><span class="field-name">user_info.duration</span></td><td><span class="mark-new">新增</span>↳ 用时（秒）</td><td><span class="type-tag type-int">数值</span></td><td>登顶模式上报：本次对局用时（秒），不含暂停与主机休眠时间；排行榜层数相同则用时短者靠前的排序依据；非登顶模式为空</td><td class="example">2772</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
             </tbody>
         </table>
     </div>
 
     <!-- ===== Event 3: pause_game ===== -->
     <div class="event-block" id="sec-pause-game">
-        <div class="event-title">pause_game（暂停游戏）</div>
+        <div class="event-title">pause_game（暂停游戏）<span class="mark-mod">修改</span></div>
         <div class="event-desc">玩家在比赛中触发暂停时上报</div>
         <table>
             <colgroup>
@@ -306,15 +318,15 @@
                 <tr><td><span class="field-name">user_id</span></td><td>人脸角色ID</td><td><span class="type-tag type-list">列表</span></td><td>所有参与角色ID，元素为文本类型<br>游客按位置号上报：位置1=-1 / 位置2=-2 / 位置3=-3 / 位置4=-4</td><td class="example">["135","136"]</td><td><span class="scope-tag scope-required">必含</span></td></tr>
                 <tr><td><span class="field-name">session_id</span></td><td>会话ID</td><td><span class="type-tag type-string">文本</span></td><td>本地生成 UUID v4（可不带横杠）；单局session_id保持一致</td><td class="example">853b054e-1f29-4810-91d0-857471542101</td><td><span class="scope-tag scope-required">必含</span></td></tr>
                 <tr><td><span class="field-name">timestamp</span></td><td>时间戳</td><td><span class="type-tag type-time">时间</span></td><td>事件发生时间（ISO8601，含时区+08:00）</td><td class="example">2026-05-26T09:35:00+08:00</td><td><span class="scope-tag scope-required">必含</span></td></tr>
-                <tr><td><span class="field-name">game_type</span></td><td>游戏模式</td><td><span class="type-tag type-string">文本</span></td><td>当前游戏模式</td><td class="example">0=挑战 / 1=竞赛</td><td><span class="scope-tag scope-common">通用</span></td></tr>
-                <tr><td><span class="field-name">player_count</span></td><td>游戏人数</td><td><span class="type-tag type-string">文本</span></td><td>1~4 人</td><td class="example">1 / 2 / 3 / 4</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr><td><span class="field-name">game_type</span></td><td><span class="mark-mod">修改</span>游戏模式</td><td><span class="type-tag type-string">文本</span></td><td>当前游戏模式</td><td class="example">0=挑战 / 1=竞赛 / 2=登顶</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr><td><span class="field-name">player_count</span></td><td>游戏人数</td><td><span class="type-tag type-string">文本</span></td><td>1~4 人（登顶模式仅单人，恒为 1）</td><td class="example">1 / 2 / 3 / 4</td><td><span class="scope-tag scope-common">通用</span></td></tr>
             </tbody>
         </table>
     </div>
 
     <!-- ===== Event 4: continue_game ===== -->
     <div class="event-block" id="sec-continue-game">
-        <div class="event-title">continue_game（回到游戏）</div>
+        <div class="event-title">continue_game（回到游戏）<span class="mark-mod">修改</span></div>
         <div class="event-desc">玩家从暂停状态恢复比赛时触发</div>
         <table>
             <colgroup>
@@ -333,8 +345,60 @@
                 <tr><td><span class="field-name">user_id</span></td><td>人脸角色ID</td><td><span class="type-tag type-list">列表</span></td><td>所有参与角色ID，元素为文本类型<br>游客按位置号上报：位置1=-1 / 位置2=-2 / 位置3=-3 / 位置4=-4</td><td class="example">["135","136"]</td><td><span class="scope-tag scope-required">必含</span></td></tr>
                 <tr><td><span class="field-name">session_id</span></td><td>会话ID</td><td><span class="type-tag type-string">文本</span></td><td>本地生成 UUID v4（可不带横杠）；单局session_id保持一致</td><td class="example">853b054e-1f29-4810-91d0-857471542101</td><td><span class="scope-tag scope-required">必含</span></td></tr>
                 <tr><td><span class="field-name">timestamp</span></td><td>时间戳</td><td><span class="type-tag type-time">时间</span></td><td>事件发生时间（ISO8601，含时区+08:00）</td><td class="example">2026-05-26T09:35:00+08:00</td><td><span class="scope-tag scope-required">必含</span></td></tr>
-                <tr><td><span class="field-name">game_type</span></td><td>游戏模式</td><td><span class="type-tag type-string">文本</span></td><td>当前游戏模式</td><td class="example">0=挑战 / 1=竞赛</td><td><span class="scope-tag scope-common">通用</span></td></tr>
-                <tr><td><span class="field-name">player_count</span></td><td>游戏人数</td><td><span class="type-tag type-string">文本</span></td><td>1~4 人</td><td class="example">1 / 2 / 3 / 4</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr><td><span class="field-name">game_type</span></td><td><span class="mark-mod">修改</span>游戏模式</td><td><span class="type-tag type-string">文本</span></td><td>当前游戏模式</td><td class="example">0=挑战 / 1=竞赛 / 2=登顶</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr><td><span class="field-name">player_count</span></td><td>游戏人数</td><td><span class="type-tag type-string">文本</span></td><td>1~4 人（登顶模式仅单人，恒为 1）</td><td class="example">1 / 2 / 3 / 4</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ===== Event 5: achievement_unlock ===== -->
+    <div class="event-block" id="sec-achievement-unlock">
+        <div class="event-title">achievement_unlock（成就解锁）<span class="mark-new">新增</span></div>
+        <div class="event-desc">玩家解锁成就时上报。1102 版本新增 3 个登顶成就：登顶新星（完成登顶模式 300 层关卡）/ 更上层楼（完成登顶模式 500 层关卡）/ 千层登顶（完成登顶模式 1000 层关卡）；存量成就枚举以《1051 提线木偶》成就表为准，对齐后追加</div>
+        <table>
+            <colgroup>
+                <col style="width: 170px">
+                <col style="width: 110px">
+                <col style="width: 80px">
+                <col style="width: auto">
+                <col style="width: 200px">
+                <col style="width: 90px">
+            </colgroup>
+            <thead>
+                <tr><th>属性名</th><th>显示名</th><th>类型</th><th>说明</th><th>示例</th><th>来源</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><span class="field-name">game_id</span></td><td>游戏ID</td><td><span class="type-tag type-string">文本</span></td><td>产品唯一编号</td><td class="example">1051</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">user_id</span></td><td>人脸角色ID</td><td><span class="type-tag type-list">列表</span></td><td>所有参与角色ID，元素为文本类型<br>游客按位置号上报：位置1=-1 / 位置2=-2 / 位置3=-3 / 位置4=-4</td><td class="example">["135"]</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">session_id</span></td><td>会话ID</td><td><span class="type-tag type-string">文本</span></td><td>本地生成 UUID v4（可不带横杠）；单局session_id保持一致</td><td class="example">853b054e-1f29-4810-91d0-857471542101</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">timestamp</span></td><td>时间戳</td><td><span class="type-tag type-time">时间</span></td><td>事件发生时间（ISO8601，含时区+08:00）</td><td class="example">2026-05-26T09:35:00+08:00</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">achievement_id</span></td><td>成就ID</td><td><span class="type-tag type-string">文本</span></td><td>解锁的成就标识；1=登顶新星 / 2=更上层楼 / 3=千层登顶（存量成就对齐成就表后追加枚举）</td><td class="example">1 / 2 / 3</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ===== Event 6: page_view ===== -->
+    <div class="event-block" id="sec-page-view">
+        <div class="event-title">page_view（功能页面访问）<span class="mark-new">新增</span></div>
+        <div class="event-desc">玩家进入功能页面时上报：排行榜入口 / 排行榜详情 / 成就页 / 换肤页（1102 版本登顶模式新增功能及既有功能页面）；支撑看板页面使用情况统计（PV / UV / 人均访问次数）</div>
+        <table>
+            <colgroup>
+                <col style="width: 170px">
+                <col style="width: 110px">
+                <col style="width: 80px">
+                <col style="width: auto">
+                <col style="width: 200px">
+                <col style="width: 90px">
+            </colgroup>
+            <thead>
+                <tr><th>属性名</th><th>显示名</th><th>类型</th><th>说明</th><th>示例</th><th>来源</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><span class="field-name">game_id</span></td><td>游戏ID</td><td><span class="type-tag type-string">文本</span></td><td>产品唯一编号</td><td class="example">1051</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">user_id</span></td><td>人脸角色ID</td><td><span class="type-tag type-list">列表</span></td><td>所有参与角色ID，元素为文本类型<br>游客按位置号上报：位置1=-1 / 位置2=-2 / 位置3=-3 / 位置4=-4</td><td class="example">["135"]</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">session_id</span></td><td>会话ID</td><td><span class="type-tag type-string">文本</span></td><td>本地生成 UUID v4（可不带横杠）；单局session_id保持一致</td><td class="example">853b054e-1f29-4810-91d0-857471542101</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">timestamp</span></td><td>时间戳</td><td><span class="type-tag type-time">时间</span></td><td>事件发生时间（ISO8601，含时区+08:00）</td><td class="example">2026-05-26T09:35:00+08:00</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">page_id</span></td><td>页面ID</td><td><span class="type-tag type-string">文本</span></td><td>访问的功能页面标识；1=排行榜入口 / 2=排行榜详情 / 3=成就页 / 4=换肤页</td><td class="example">1 / 2 / 3 / 4</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
             </tbody>
         </table>
     </div>
@@ -349,6 +413,8 @@
             <a class="toc-link" href="#sec-end-game">end_game</a>
             <a class="toc-link" href="#sec-pause-game">pause_game</a>
             <a class="toc-link" href="#sec-continue-game">continue_game</a>
+            <a class="toc-link" href="#sec-achievement-unlock">achievement_unlock 🆕</a>
+            <a class="toc-link" href="#sec-page-view">page_view 🆕</a>
         </div>
         <button class="toc-btn" id="tocToggle" title="目录" aria-label="目录">☰</button>
         <button class="toc-btn" id="tocTop" title="回到顶部" aria-label="回到顶部">↑</button>

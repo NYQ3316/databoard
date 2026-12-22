@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>1051《提线木偶》数据统计看板</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="chart.umd.min.js"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -77,6 +77,7 @@
         }
         .chart-container { position: relative; height: 300px; }
         .chart-container.auto-height { height: auto; min-height: 300px; }
+        .legend-inline { font-size: 12px; color: #888; margin: -8px 0 14px; line-height: 1.6; }
 
         .table-card {
             background: rgba(255,255,255,0.95);
@@ -94,6 +95,7 @@
         th { font-weight: 600; color: #666; font-size: 13px; background: #fafafa; }
         td { color: #333; font-size: 13px; }
         tr:hover { background: #fafafa; }
+        .filter-select { margin-bottom: 14px; padding: 8px 12px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 13px; color: #1a1a2e; background: #fff; cursor: pointer; }
 
         .footer { text-align: center; color: rgba(255,255,255,0.7); font-size: 13px; margin-top: 40px; padding-bottom: 20px; }
 
@@ -157,6 +159,16 @@
             <div class="change positive">↑ 11.5% 较上周</div>
         </div>
         <div class="stat-card">
+            <div class="label">🏔️ 登顶模式对局</div>
+            <div class="value">4,820</div>
+            <div class="change positive">新增模式</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">⛰️ 登顶通关率</div>
+            <div class="value">41%</div>
+            <div class="change positive">↑ 3% 较上周</div>
+        </div>
+        <div class="stat-card">
             <div class="label">🏁 总对局数</div>
             <div class="value">18,650</div>
             <div class="change positive">↑ 8.2% 较上周</div>
@@ -206,15 +218,63 @@
                 <canvas id="arenaFailChart"></canvas>
             </div>
         </div>
+    </div>
 
+    <!-- 趋势 + 功能页面使用（半宽并排） -->
+    <div class="charts-grid">
         <!-- 近14天趋势 -->
-        <div class="chart-card wide">
+        <div class="chart-card">
             <h3 id="sec-5">📈 近14天对局趋势</h3>
             <div class="chart-container">
                 <canvas id="trendChart"></canvas>
             </div>
         </div>
+
+        <!-- 功能页面使用情况（登顶模式新增） -->
+        <div class="chart-card">
+            <h3 id="sec-7">📄 功能页面使用情况（成就 / 排行榜）</h3>
+            <div class="legend-inline">登顶模式新增功能的页面使用统计 · 访问次数 = 页面被打开次数 · 访问角色 = 去重角色数</div>
+            <div class="chart-container">
+                <canvas id="pageUsageChart"></canvas>
+            </div>
+        </div>
     </div>
+    <!-- ===== 登顶模式统计（新增） ===== -->
+    <div class="charts-grid">
+        <div class="chart-card">
+            <h3 id="sec-10">🏔️ 登顶目标关卡统计（300 / 500 / 1000 层）</h3>
+            <div class="legend-inline">各目标关卡的对局数（柱）与通关率（折线，右轴）· 登顶模式仅单人 · 到达目标层数即通关</div>
+            <div class="chart-container">
+                <canvas id="climbGoalChart"></canvas>
+            </div>
+        </div>
+        <div class="chart-card">
+            <h3 id="sec-11">🎖️ 成就解锁人数（全部成就）</h3>
+            <div class="legend-inline">统计游戏全部成就的解锁人数 · 前 3 项为本版本新增登顶成就（完成 300 / 500 / 1000 层关卡）· 后 5 项为存量成就占位示例，名称与达成条件以《1051 提线木偶》成就表为准，待对齐后替换</div>
+            <div class="chart-container">
+                <canvas id="achieveChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 联网排行榜 Top10 ===== -->
+    <div class="table-card">
+        <h3 id="sec-12">🏅 联网排行榜 Top10（<span id="boardTitle">1000 层榜</span>）</h3>
+        <div class="legend-inline">三个目标关卡（300/500/1000）各设独立全国排行榜，按历史最好成绩排名（层数高者靠前，层数同则用时短者靠前）· 可切换查看三个榜单</div>
+        <select id="boardFilter" onchange="updateBoard(this.value)" class="filter-select">
+            <option value="1000" selected>1000 层榜</option>
+            <option value="500">500 层榜</option>
+            <option value="300">300 层榜</option>
+        </select>
+        <table>
+            <thead>
+                <tr><th>排名</th><th>玩家角色</th><th>到达层数</th><th>用时</th><th>地区</th></tr>
+            </thead>
+            <tbody id="boardBody">
+            </tbody>
+        </table>
+    </div>
+
 
     <!-- 关卡详细数据统计 -->
     <div class="table-card">
@@ -277,6 +337,12 @@ const ROLE_DATA = [4280, 3850, 3420, 2980, 2560, 2180];
 const ARENA_FAIL_LABELS = ['0-20层','20-40层','40-60层','60-80层','80-100层','100层+'];
 const ARENA_FAIL_DATA = [8, 15, 28, 22, 18, 9];
 
+// 功能页面使用情况（登顶模式新增）
+const PAGE_USAGE_LABELS = ['排行榜入口', '排行榜详情', '成就页', '换肤页'];
+const PAGE_USAGE_PV = [3240, 1870, 1420, 980];
+const PAGE_USAGE_UV = [1560, 940, 820, 610];
+const PAGE_USAGE_AVG = [2.1, 2.0, 1.7, 1.6];   // 人均访问次数 = PV ÷ UV
+
 // 趋势
 const TREND_LABELS = [];
 const TREND_CHALLENGE = [956, 1024, 889, 1124, 1038, 972, 1205, 1128, 1056, 1142, 1018, 1186, 1075, 1062];
@@ -328,8 +394,90 @@ let trendChart = new Chart(document.getElementById('trendChart'), {
     options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } }, scales: { x: { grid: { display: false } }, y: { beginAtZero: false, grid: { color: '#f0f0f0' } } } }
 });
 
+// 功能页面使用情况（纵向柱状：PV / UV 对比）
+// 功能页面使用情况：总量（柱）+ 人均（点，主看）
+let pageUsageChart = new Chart(document.getElementById('pageUsageChart'), {
+    type: 'bar',
+    data: {
+        labels: PAGE_USAGE_LABELS,
+        datasets: [
+            { label: '访问总量(次)', data: PAGE_USAGE_PV, backgroundColor: 'rgba(14,165,233,0.7)', borderRadius: 6, barThickness: 30, yAxisID: 'yPv' },
+            { label: '人均访问(次/角色)', data: PAGE_USAGE_AVG, type: 'line', borderColor: '#8b5cf6', backgroundColor: '#8b5cf6', borderWidth: 2, pointRadius: 4, tension: 0.3, yAxisID: 'yAvg' }
+        ]
+    },
+    options: {
+        responsive: true, maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: { legend: { position: 'top', labels: { padding: 10, font: { size: 12 } } } },
+        scales: {
+            x: { grid: { display: false } },
+            yPv: { position: 'left', beginAtZero: true, suggestedMax: Math.max.apply(null, PAGE_USAGE_PV) * 1.28, grid: { color: '#f0f0f0' }, title: { display: true, text: '总量(次)', font: { size: 11 } } },
+            yAvg: { position: 'right', beginAtZero: true, suggestedMax: Math.max.apply(null, PAGE_USAGE_AVG) * 1.28, grid: { display: false }, title: { display: true, text: '次/角色', font: { size: 11 } } }
+        }
+    }
+});
+// 登顶模式（新增）
+const CLIMB_GOALS = ['300 层', '500 层', '1000 层'];
+const CLIMB_GAMES = [2680, 1490, 650];
+const CLIMB_CLEAR = [62, 38, 15];
+const ACHIEVE_LABELS = ['登顶新星🆕', '更上层楼🆕', '千层登顶🆕', '闯关新手', '闯关大师', '竞赛首胜', '时尚先锋', '常客'];
+const ACHIEVE_DATA = [486, 203, 47, 2510, 128, 1860, 1240, 680];
+const ACHIEVE_TIPS = ['新增：完成登顶模式 300 层关卡', '新增：完成登顶模式 500 层关卡', '新增：完成登顶模式 1000 层关卡',
+    '存量占位示例：完成挑战模式第 1 关', '存量占位示例：通关挑战模式全部 10 关', '存量占位示例：竞赛模式取得首次胜利',
+    '存量占位示例：首次使用换肤功能', '存量占位示例：累计游玩 7 天'];
+const climbGoalChart = new Chart(document.getElementById('climbGoalChart'), {
+    type: 'bar',
+    data: {
+        labels: CLIMB_GOALS,
+        datasets: [
+            { label: '对局数', data: CLIMB_GAMES, backgroundColor: 'rgba(14,165,233,0.7)', borderRadius: 6, barThickness: 46, yAxisID: 'yGame' },
+            { label: '通关率(%)', data: CLIMB_CLEAR, type: 'line', borderColor: '#f59e0b', backgroundColor: '#f59e0b', borderWidth: 2, pointRadius: 4, tension: 0.3, yAxisID: 'yRate' }
+        ]
+    },
+    options: { responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false }, plugins: { legend: { position: "top" } }, scales: { x: { grid: { display: false } }, yGame: { position: "left", beginAtZero: true, grid: { color: "#f0f0f0" } }, yRate: { position: "right", beginAtZero: true, max: 100, grid: { display: false }, ticks: { callback: function(v) { return v + "%"; } } } } }
+});
+const achieveChart = new Chart(document.getElementById('achieveChart'), {
+    type: 'bar',
+    data: { labels: ACHIEVE_LABELS, datasets: [{ label: '解锁人数', data: ACHIEVE_DATA, backgroundColor: ['#fca5a5', '#fcd34d', '#fda4af', '#93c5fd', '#6366f1', '#34d399', '#a78bfa', '#94a3b8'], borderRadius: 6, barThickness: 46 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { afterTitle: function (items) { return ACHIEVE_TIPS[items[0].dataIndex]; } } } }, scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: "#f0f0f0" }, suggestedMax: Math.max.apply(null, ACHIEVE_DATA) * 1.28 } } }
+});
+
+// 联网排行榜（三个榜单切换：1000 / 500 / 300 层）
+const BOARD_DATA = {
+    '1000': [
+        ['皮诺', '987 层', '46:12', '上海'], ['盖比', '934 层', '44:05', '北京'], ['星野', '912 层', '45:30', '广州'],
+        ['木木', '886 层', '43:48', '深圳'], ['阿线', '871 层', '47:02', '杭州'], ['绳结', '855 层', '44:20', '成都'],
+        ['小满', '842 层', '46:40', '武汉'], ['提提', '830 层', '45:15', '南京'], ['线宝', '818 层', '47:30', '重庆'],
+        ['木偶君', '806 层', '46:55', '西安']
+    ],
+    '500': [
+        ['皮诺', '500 层', '18:45', '上海'], ['盖比', '472 层', '17:30', '北京'], ['星野', '465 层', '19:02', '广州'],
+        ['木木', '451 层', '16:48', '深圳'], ['阿线', '446 层', '18:20', '杭州'], ['绳结', '438 层', '17:55', '成都'],
+        ['小满', '425 层', '19:10', '武汉'], ['提提', '412 层', '17:15', '南京'], ['线宝', '405 层', '18:40', '重庆'],
+        ['木偶君', '398 层', '19:25', '西安']
+    ],
+    '300': [
+        ['盖比', '300 层', '10:12', '北京'], ['皮诺', '296 层', '11:05', '上海'], ['星野', '288 层', '10:48', '广州'],
+        ['小满', '279 层', '11:20', '武汉'], ['木木', '271 层', '10:30', '深圳'], ['提提', '265 层', '11:35', '南京'],
+        ['阿线', '258 层', '10:55', '杭州'], ['线宝', '247 层', '11:42', '重庆'], ['绳结', '236 层', '11:15', '成都'],
+        ['木偶君', '224 层', '12:02', '西安']
+    ]
+};
+function updateBoard(key) {
+    var rows = BOARD_DATA[key] || [];
+    var tbody = document.getElementById('boardBody');
+    if (!tbody) return;
+    tbody.innerHTML = rows.map(function (r, i) {
+        return '<tr><td>' + (i + 1) + '</td><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td></tr>';
+    }).join('');
+    var title = document.getElementById('boardTitle');
+    if (title) title.textContent = key + ' 层榜';
+}
+// 初始渲染（默认 1000 层榜）
+updateBoard('1000');
+
 window.addEventListener('resize', () => {
-    [modeChart, playerChart, roleChart, arenaFailChart, trendChart].forEach(c => c && c.resize());
+    [modeChart, playerChart, roleChart, arenaFailChart, trendChart, pageUsageChart, climbGoalChart, achieveChart].forEach(c => c && c.resize());
 });
 </script>
     <!-- ======== 悬浮目录组件 ======== -->
@@ -342,7 +490,12 @@ window.addEventListener('resize', () => {
             <a class="toc-link" href="#sec-3">热门角色排行</a>
             <a class="toc-link" href="#sec-4">竞赛模式失败层数分布</a>
             <a class="toc-link" href="#sec-5">近14天对局趋势</a>
-            <a class="toc-link" href="#sec-6">关卡详细数据统计</a>        </div>
+            <a class="toc-link" href="#sec-6">关卡详细数据统计</a>
+            <a class="toc-link" href="#sec-7">功能页面使用情况</a>
+            <a class="toc-link" href="#sec-10">登顶目标关卡统计</a>
+            <a class="toc-link" href="#sec-11">成就解锁人数</a>
+            <a class="toc-link" href="#sec-12">联网排行榜 Top10</a>
+        </div>
         <button class="toc-btn" id="tocToggle" title="目录" aria-label="目录">&#9776;</button>
         <button class="toc-btn" id="tocTop" title="回到顶部" aria-label="回到顶部">&uarr;</button>
     </div>
