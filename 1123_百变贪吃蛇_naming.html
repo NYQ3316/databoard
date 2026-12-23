@@ -239,7 +239,7 @@
     <!-- ===== Event 3: mini_game_end（死亡） ===== -->
     <div class="event-block" id="sec-mini-game-end">
         <div class="event-title">mini_game_end（死亡）</div>
-        <div class="event-desc">一个存活段结束时触发（即玩家蛇死亡时）。一条记录 = 一段存活期的汇总：<strong>mini_game_result 记录死亡原因七分类</strong>，user_info 汇总本段吃豆/道具明细（支撑看板：死亡原因分布、道具拾取分布、AI 性格表现）</div>
+        <div class="event-desc">一个存活段结束时触发（即玩家蛇死亡时）。一条记录 = 一段存活期的汇总：<strong>mini_game_result 记录死亡原因八分类</strong>，user_info 汇总本段吃豆/道具明细（支撑看板：死亡原因分布、道具拾取分布、AI 性格表现）</div>
         <table>
             <colgroup>
                 <col style="width: 245px"><col style="width: 110px"><col style="width: 80px"><col style="width: auto"><col style="width: 200px"><col style="width: 90px">
@@ -254,7 +254,7 @@
                 <tr><td><span class="field-name">game_type</span></td><td>游戏模式</td><td><span class="type-tag type-string">文本</span></td><td>本局游戏模式（数值型文本）：0=普通模式 / 1=大魔王模式</td><td class="example">1</td><td><span class="scope-tag scope-common">通用</span></td></tr>
                 <tr><td><span class="field-name">user_id</span></td><td>人脸角色ID</td><td><span class="type-tag type-list">列表</span></td><td>本局全部参与玩家的人脸角色ID，元素为文本类型；单人 1 个元素、双人 2 个元素<br>死亡归属玩家由 user_info.user_id 标识<br>游客按位置号上报：位置1=-1 / 位置2=-2 / 位置3=-3 / 位置4=-4</td><td class="example">["135"] / ["135", "136"]</td><td><span class="scope-tag scope-required">必含</span></td></tr>
                 <tr><td><span class="field-name">mini_game_id</span></td><td>存活段序号</td><td><span class="type-tag type-string">文本</span></td><td>本局内存活段序号（数值型文本）：首次出生=0，每次复活 +1；与对应 mini_game_start 一致</td><td class="example">2</td><td><span class="scope-tag scope-common">通用</span></td></tr>
-                <tr><td><span class="field-name">mini_game_result</span></td><td>死亡原因</td><td><span class="type-tag type-string">文本</span></td><td>本存活段结束原因（数值型文本，死亡原因七分类）：1=被撞死（撞别人身体） / 2=撞边界墙 / 3=正面对撞同归 / 4=岩浆灼烧（大魔王限定） / 5=毒刺反杀 / 6=正面被吞并 / 7=侧撞</td><td class="example">2</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+                <tr><td><span class="field-name">mini_game_result</span></td><td>死亡原因</td><td><span class="type-tag type-string">文本</span></td><td>本存活段结束原因（数值型文本，死亡原因八分类）：1=被撞死（撞别人身体） / 2=撞边界墙 / 3=正面对撞同归 / 4=岩浆灼烧（大魔王限定） / 5=毒刺反杀 / 6=正面被吞并 / 7=侧撞 / 8=被岩浆球炸死</td><td class="example">2</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
                 <tr><td><span class="field-name">alive_duration</span></td><td>存活时长</td><td><span class="type-tag type-int">数值</span></td><td>本存活段时长（秒，整数；= mini_game_end.timestamp − mini_game_start.timestamp，扣除保护期）</td><td class="example">34</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
                 <tr><td><span class="field-name">length_gain</span></td><td>长度增量</td><td><span class="type-tag type-int">数值</span></td><td>本存活段内蛇的长度净增长（节；含吃豆与被吞并前的增长，死亡归零前）</td><td class="example">26</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
                 <tr class="note-row">
