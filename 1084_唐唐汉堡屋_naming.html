@@ -188,7 +188,7 @@
     <div class="header">
         <div>
             <h1>🍔 1084《唐唐汉堡屋》事件与属性命名</h1>
-            <div class="meta">体感经营（汉堡店） · 单人 · 关卡营业制 · 单槽订单（正确/丢弃/漏单） · 计划上线：2026-12-30（暂定） · 事件共 5 个 · <span class="mark-mod">修改</span>2026-12-08 对齐全局标准</div>
+            <div class="meta">体感经营（汉堡店） · 单人 · 关卡营业制 · 单槽订单（正确/丢弃/漏单） · 计划上线：2026-12-30（暂定） · 事件共 5 个 · 2026-12-08 对齐全局标准</div>
         </div>
         <a class="back-btn" href="naming_standards.html">&larr; 返回命名规范</a>
     </div>
@@ -206,6 +206,7 @@
             </thead>
             <tbody>
                 <tr><td><span class="field-name">game_id</span></td><td>游戏ID</td><td><span class="type-tag type-string">文本</span></td><td>产品唯一编号</td><td class="example">1084</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name"><span class="mark-new">新增</span>user_id</span></td><td>人脸角色ID</td><td><span class="type-tag type-list">列表</span></td><td>所有参与角色ID，元素为文本类型<br>游客按位置号上报：位置1=-1</td><td class="example">["135"]</td><td><span class="scope-tag scope-required">必含</span></td></tr>
                 <tr><td><span class="field-name">session_id</span></td><td>会话ID</td><td><span class="type-tag type-string">文本</span></td><td>本地生成 UUID v4（可不带横杠）；单局session_id保持一致，与对应 end_game 及本局全部 mini_game_start / mini_game_end 一致</td><td class="example">853b054e-1f29-4810-91d0-857471542101</td><td><span class="scope-tag scope-required">必含</span></td></tr>
                 <tr><td><span class="field-name">timestamp</span></td><td>时间戳</td><td><span class="type-tag type-time">时间</span></td><td>事件发生时间（ISO8601，含时区+08:00）</td><td class="example">2026-05-26T09:35:00+08:00</td><td><span class="scope-tag scope-required">必含</span></td></tr>
                 <tr><td><span class="field-name">game_type</span></td><td>游戏模式</td><td><span class="type-tag type-string">文本</span></td><td>本局游戏模式（数值型文本）：本作无其他模式，默认 0</td><td class="example">0</td><td><span class="scope-tag scope-common">通用</span></td></tr>
@@ -228,21 +229,22 @@
             </thead>
             <tbody>
                 <tr><td><span class="field-name">game_id</span></td><td>游戏ID</td><td><span class="type-tag type-string">文本</span></td><td>产品唯一编号</td><td class="example">1084</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name"><span class="mark-new">新增</span>user_id</span></td><td>人脸角色ID</td><td><span class="type-tag type-list">列表</span></td><td>所有参与角色ID，元素为文本类型<br>游客按位置号上报：位置1=-1</td><td class="example">["135"]</td><td><span class="scope-tag scope-required">必含</span></td></tr>
                 <tr><td><span class="field-name">session_id</span></td><td>会话ID</td><td><span class="type-tag type-string">文本</span></td><td>本地生成 UUID v4（可不带横杠）；单局session_id保持一致，与对应 enter_game 及本局全部订单事件一致</td><td class="example">853b054e-1f29-4810-91d0-857471542101</td><td><span class="scope-tag scope-required">必含</span></td></tr>
                 <tr><td><span class="field-name">timestamp</span></td><td>时间戳</td><td><span class="type-tag type-time">时间</span></td><td>事件发生时间（ISO8601，含时区+08:00）</td><td class="example">2026-05-26T09:41:30+08:00</td><td><span class="scope-tag scope-required">必含</span></td></tr>
                 <tr><td><span class="field-name">game_type</span></td><td>游戏模式</td><td><span class="type-tag type-string">文本</span></td><td>本局游戏模式（数值型文本）：本作无其他模式，默认 0</td><td class="example">0</td><td><span class="scope-tag scope-common">通用</span></td></tr>
                 <tr><td><span class="field-name">level_id</span></td><td>关卡ID</td><td><span class="type-tag type-string">文本</span></td><td>关卡唯一标识（数值型文本，关卡总量与目标由配置维护，不固定）</td><td class="example">1</td><td><span class="scope-tag scope-common">通用</span></td></tr>
                 <tr><td><span class="field-name">player_number</span></td><td>游戏人数</td><td><span class="type-tag type-string">文本</span></td><td>参与本局的玩家人数（本产品为单人经营，固定上报 1）</td><td class="example">1</td><td><span class="scope-tag scope-common">通用</span></td></tr>
-                <tr><td><span class="field-name"><span class="mark-mod">修改</span>result</span></td><td>通关结果</td><td><span class="type-tag type-string">文本</span></td><td>本局通关/完成结果（数值型文本，对齐标准口径）：0=未完成（失败/放弃） / 1=完成（通关）</td><td class="example">1</td><td><span class="scope-tag scope-common">通用</span></td></tr>
-                <tr><td><span class="field-name"><span class="mark-mod">修改</span>good_orders</span></td><td>完成订单数</td><td><span class="type-tag type-int">数值</span></td><td>本局正确出餐完成的订单数量（原 orders_ok）</td><td class="example">14</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
-                <tr><td><span class="field-name"><span class="mark-mod">修改</span>bad_orders</span></td><td>丢弃餐品数</td><td><span class="type-tag type-int">数值</span></td><td>本局餐品不符被收走的订单数量（原 orders_wrong，口径随看板改为丢弃餐品）</td><td class="example">2</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+                <tr><td><span class="field-name">result</span></td><td>通关结果</td><td><span class="type-tag type-string">文本</span></td><td>本局通关/完成结果（数值型文本，对齐标准口径）：0=未完成（失败/放弃） / 1=完成（通关）</td><td class="example">1</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr><td><span class="field-name">good_orders</span></td><td>完成订单数</td><td><span class="type-tag type-int">数值</span></td><td>本局正确出餐完成的订单数量（原 orders_ok）</td><td class="example">14</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+                <tr><td><span class="field-name">bad_orders</span></td><td>丢弃餐品数</td><td><span class="type-tag type-int">数值</span></td><td>本局餐品不符被收走的订单数量（原 orders_wrong，口径随看板改为丢弃餐品）</td><td class="example">2</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
                 <tr class="note-row">
                     <td colspan="6">
                         <strong>📦 对象组字段：</strong>组合以<strong>订单超时（漏单）</strong>结束时，该订单内的食材组合明细封装在 <code>miss_items</code> 对象数组中（每个对象 = 一次超时订单的完整食材组合，item_id 标识食材、count 为该食材份数）；其余结束方式上报空数组。
                     </td>
                 </tr>
                 <tr>
-                    <td><span class="field-name"><span class="mark-mod">修改</span>miss_items</span></td>
+                    <td><span class="field-name">miss_items</span></td>
                     <td>漏单食材对象组</td>
                     <td><span class="type-tag type-object">对象组</span></td>
                     <td>对象数组，每个对象包含 item_id（文本）与 count（数值）；一条记录 = 一次漏单订单的完整食材组合</td>
@@ -251,8 +253,8 @@
                 </tr>
                 <tr class="sub-field"><td><span class="field-name">miss_items.item_id</span></td><td>↳ 食材ID</td><td><span class="type-tag type-string">文本</span></td><td>漏单订单中食材的唯一标识（数值型文本，1~11：1=底包 2=顶包 3=肉饼 4=生菜 5=番茄 6=芝士 7=酸黄瓜 8=薯条 9=可乐 10=橙汁 11=奶昔）</td><td class="example">1</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
                 <tr class="sub-field"><td><span class="field-name">miss_items.count</span></td><td>↳ 丢弃数量</td><td><span class="type-tag type-int">数值</span></td><td>该漏单订单中此食材的份数</td><td class="example">2</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
-                <tr><td><span class="field-name"><span class="mark-mod">修改</span>clear_count</span></td><td>清盘次数</td><td><span class="type-tag type-int">数值</span></td><td>本局整盘清空（垃圾桶）次数；空盘与教学清盘不计（原 discards）</td><td class="example">1</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
-                <tr><td><span class="field-name"><span class="mark-new">新增</span>praise_stars</span></td><td>好评星</td><td><span class="type-tag type-int">数值</span></td><td>本局新增的好评星数量（来源：正确订单/首次通关/配餐订单/连续订单组；好评即时保存，不随本局失败收回）</td><td class="example">7</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+                <tr><td><span class="field-name">clear_count</span></td><td>清盘次数</td><td><span class="type-tag type-int">数值</span></td><td>本局整盘清空（垃圾桶）次数；空盘与教学清盘不计（原 discards）</td><td class="example">1</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+                <tr><td><span class="field-name">praise_stars</span></td><td>好评星</td><td><span class="type-tag type-int">数值</span></td><td>本局新增的好评星数量（来源：正确订单/首次通关/配餐订单/连续订单组；好评即时保存，不随本局失败收回）</td><td class="example">7</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
             </tbody>
         </table>
     </div>
@@ -260,7 +262,7 @@
     <!-- ===== Event 3: mini_game_start（组合开始） ===== -->
     <div class="event-block" id="sec-mini-game-start">
         <div class="event-title">mini_game_start（组合开始）</div>
-        <div class="event-desc"><span class="mark-mod">修改</span>玩家开始处理一单需求（组合）时触发——一单 = 一次组合（顾客需求→制作→提交/丢弃/超时的完整闭环）。复用标准事件 mini_game_start：<strong>order_id 即订单号</strong>（本局内组合序号，支撑看板：订单分析、订单难度）</div>
+        <div class="event-desc">玩家开始处理一单需求（组合）时触发——一单 = 一次组合（顾客需求→制作→提交/丢弃/超时的完整闭环）。复用标准事件 mini_game_start：<strong>order_id 即订单号</strong>（本局内组合序号，支撑看板：订单分析、订单难度）</div>
         <table>
             <colgroup>
                 <col style="width: 245px"><col style="width: 110px"><col style="width: 80px"><col style="width: auto"><col style="width: 200px"><col style="width: 90px">
@@ -270,6 +272,7 @@
             </thead>
             <tbody>
                 <tr><td><span class="field-name">game_id</span></td><td>游戏ID</td><td><span class="type-tag type-string">文本</span></td><td>产品唯一编号</td><td class="example">1084</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name"><span class="mark-new">新增</span>user_id</span></td><td>人脸角色ID</td><td><span class="type-tag type-list">列表</span></td><td>所有参与角色ID，元素为文本类型<br>游客按位置号上报：位置1=-1</td><td class="example">["135"]</td><td><span class="scope-tag scope-required">必含</span></td></tr>
                 <tr><td><span class="field-name">session_id</span></td><td>会话ID</td><td><span class="type-tag type-string">文本</span></td><td>本地生成 UUID v4（可不带横杠）；单局session_id保持一致，与所属关卡的 enter_game / end_game 一致</td><td class="example">853b054e-1f29-4810-91d0-857471542101</td><td><span class="scope-tag scope-required">必含</span></td></tr>
                 <tr><td><span class="field-name">timestamp</span></td><td>时间戳</td><td><span class="type-tag type-time">时间</span></td><td>事件发生时间（ISO8601，含时区+08:00）</td><td class="example">2026-05-26T09:36:05+08:00</td><td><span class="scope-tag scope-required">必含</span></td></tr>
                 <tr><td><span class="field-name">game_type</span></td><td>游戏模式</td><td><span class="type-tag type-string">文本</span></td><td>本局游戏模式（数值型文本）：本作无其他模式，默认 0</td><td class="example">0</td><td><span class="scope-tag scope-common">通用</span></td></tr>
@@ -281,7 +284,7 @@
     <!-- ===== Event 4: mini_game_end（组合结束） ===== -->
     <div class="event-block" id="sec-mini-game-end">
         <div class="event-title">mini_game_end（组合结束）</div>
-        <div class="event-desc"><span class="mark-mod">修改</span>一个组合结束时触发。结束方式四种：<strong>成功提交 / 关卡超时 / 订单超时（耐心耗尽）/ 丢弃（清盘）</strong>；丢弃时以 discard_items 对象组记录丢弃明细，订单超时（漏单）时以 miss_items 对象组记录该订单食材组合（支撑看板：订单分析、丢弃组合分布、组合耗时）</div>
+        <div class="event-desc">一个组合结束时触发。结束方式四种：<strong>成功提交 / 关卡超时 / 订单超时（耐心耗尽）/ 丢弃（清盘）</strong>；丢弃时以 discard_items 对象组记录丢弃明细，订单超时（漏单）时以 miss_items 对象组记录该订单食材组合（支撑看板：订单分析、丢弃组合分布、组合耗时）</div>
         <table>
             <colgroup>
                 <col style="width: 245px"><col style="width: 110px"><col style="width: 80px"><col style="width: auto"><col style="width: 200px"><col style="width: 90px">
@@ -291,11 +294,12 @@
             </thead>
             <tbody>
                 <tr><td><span class="field-name">game_id</span></td><td>游戏ID</td><td><span class="type-tag type-string">文本</span></td><td>产品唯一编号</td><td class="example">1084</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name"><span class="mark-new">新增</span>user_id</span></td><td>人脸角色ID</td><td><span class="type-tag type-list">列表</span></td><td>所有参与角色ID，元素为文本类型<br>游客按位置号上报：位置1=-1</td><td class="example">["135"]</td><td><span class="scope-tag scope-required">必含</span></td></tr>
                 <tr><td><span class="field-name">session_id</span></td><td>会话ID</td><td><span class="type-tag type-string">文本</span></td><td>本地生成 UUID v4（可不带横杠）；单局session_id保持一致，与所属关卡的 enter_game / end_game 一致</td><td class="example">853b054e-1f29-4810-91d0-857471542101</td><td><span class="scope-tag scope-required">必含</span></td></tr>
                 <tr><td><span class="field-name">timestamp</span></td><td>时间戳</td><td><span class="type-tag type-time">时间</span></td><td>事件发生时间（ISO8601，含时区+08:00）</td><td class="example">2026-05-26T09:38:20+08:00</td><td><span class="scope-tag scope-required">必含</span></td></tr>
                 <tr><td><span class="field-name">game_type</span></td><td>游戏模式</td><td><span class="type-tag type-string">文本</span></td><td>本局游戏模式（数值型文本）：本作无其他模式，默认 0</td><td class="example">0</td><td><span class="scope-tag scope-common">通用</span></td></tr>
                 <tr><td><span class="field-name">order_id</span></td><td>订单号</td><td><span class="type-tag type-string">文本</span></td><td>组合唯一标识（数值型文本，本局内组合序号）；与对应 mini_game_start 一致</td><td class="example">3</td><td><span class="scope-tag scope-common">通用</span></td></tr>
-                <tr><td><span class="field-name"><span class="mark-mod">修改</span>mini_game_result</span></td><td>组合结果</td><td><span class="type-tag type-string">文本</span></td><td>该组合最终结束方式（数值型文本）：1=成功提交 / 2=丢弃（整盘清空，discard_items 记录丢弃明细） / 3=订单超时（耐心耗尽） / 4=关卡超时（营业时间结束）</td><td class="example">1</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+                <tr><td><span class="field-name">mini_game_result</span></td><td>组合结果</td><td><span class="type-tag type-string">文本</span></td><td>该组合最终结束方式（数值型文本）：1=成功提交 / 2=丢弃（整盘清空，discard_items 记录丢弃明细） / 3=订单超时（耐心耗尽） / 4=关卡超时（营业时间结束）</td><td class="example">1</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
                 <tr><td><span class="field-name">duration</span></td><td>完成耗时</td><td><span class="type-tag type-int">数值</span></td><td>该组合从开始到结束的耗时（秒，整数；= mini_game_end.timestamp − mini_game_start.timestamp）</td><td class="example">135</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
                 <tr class="note-row">
                     <td colspan="6">
@@ -318,7 +322,7 @@
 
     <div class="event-block" id="sec-item-buy">
         <div class="event-title">item_buy（厨房升级购买）</div>
-        <div class="event-desc"><span class="mark-new">新增</span>玩家在成长中心成功购买厨房升级商品时触发（标准事件复用：储备/效率两类商品；支撑看板：厨房升级购买分布）</div>
+        <div class="event-desc">玩家在成长中心成功购买厨房升级商品时触发（标准事件复用：储备/效率两类商品；支撑看板：厨房升级购买分布）</div>
         <table>
             <colgroup>
                 <col style="width: 245px"><col style="width: 110px"><col style="width: 80px"><col style="width: auto"><col style="width: 200px"><col style="width: 90px">
@@ -328,11 +332,12 @@
             </thead>
             <tbody>
                 <tr><td><span class="field-name">game_id</span></td><td>游戏ID</td><td><span class="type-tag type-string">文本</span></td><td>产品唯一编号</td><td class="example">1084</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name"><span class="mark-new">新增</span>user_id</span></td><td>人脸角色ID</td><td><span class="type-tag type-list">列表</span></td><td>所有参与角色ID，元素为文本类型<br>游客按位置号上报：位置1=-1</td><td class="example">["135"]</td><td><span class="scope-tag scope-required">必含</span></td></tr>
                 <tr><td><span class="field-name">session_id</span></td><td>会话ID</td><td><span class="type-tag type-string">文本</span></td><td>本地生成 UUID v4（可不带横杠）</td><td class="example">853b054e-1f29-4810-91d0-857471542101</td><td><span class="scope-tag scope-required">必含</span></td></tr>
                 <tr><td><span class="field-name">timestamp</span></td><td>时间戳</td><td><span class="type-tag type-time">时间</span></td><td>事件发生时间（ISO8601，含时区+08:00）</td><td class="example">2026-05-26T09:50:00+08:00</td><td><span class="scope-tag scope-required">必含</span></td></tr>
                 <tr><td><span class="field-name">item_type</span></td><td>商品分类</td><td><span class="type-tag type-string">文本</span></td><td>厨房升级商品分类（数值型文本）：1=储备 / 2=效率</td><td class="example">1</td><td><span class="scope-tag scope-common">通用</span></td></tr>
                 <tr><td><span class="field-name">item_id</span></td><td>商品ID</td><td><span class="type-tag type-string">文本</span></td><td>购买的商品标识（储备：面包/肉饼/生菜/切片/薯条；效率：切片/生菜/肉饼/薯条/灌装/奶昔）</td><td class="example">1</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
-                <tr><td><span class="field-name"><span class="mark-new">新增</span>upgrade_level</span></td><td>升级档位</td><td><span class="type-tag type-int">数值</span></td><td>购买后达到的商品档位（每次购买 +1 档）</td><td class="example">3</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+                <tr><td><span class="field-name">upgrade_level</span></td><td>升级档位</td><td><span class="type-tag type-int">数值</span></td><td>购买后达到的商品档位（每次购买 +1 档）</td><td class="example">3</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
                 <tr><td><span class="field-name">price</span></td><td>购买价格</td><td><span class="type-tag type-int">数值</span></td><td>本次购买消耗的金币数量</td><td class="example">500</td><td><span class="scope-tag scope-common">通用</span></td></tr>
             </tbody>
         </table>
