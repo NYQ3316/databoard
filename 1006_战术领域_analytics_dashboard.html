@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>战术领域 - 数据埋点统计看板</title>
+    <script src="chart.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #1e3a8a 0%, #0f766e 100%);
+            min-height: 100vh; padding: 20px;
+        }
+        .container { max-width: 1500px; margin: 0 auto; }
+        .header {
+            background: rgba(255, 255, 255, 0.95); border-radius: 16px; padding: 24px 32px;
+            margin-bottom: 24px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
+        }
+        .header h1 { font-size: 28px; color: #1a1a2e; margin-bottom: 6px; }
+        .header .subtitle { color: #666; font-size: 14px; }
+        .back-btn {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 10px 20px; background: linear-gradient(135deg, #2563eb, #0d9488);
+            color: #fff; text-decoration: none; border-radius: 10px;
+            font-size: 14px; font-weight: 600; transition: all 0.3s; white-space: nowrap;
+        }
+        .back-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(13,148,136,0.4); }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 24px; }
+        .stat-card {
+            background: rgba(255, 255, 255, 0.95); border-radius: 16px; padding: 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1); position: relative; overflow: hidden;
+        }
+        .stat-card::before { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; }
+        .stat-card:nth-child(1)::before { background: #3b82f6; }
+        .stat-card:nth-child(2)::before { background: #10b981; }
+        .stat-card:nth-child(3)::before { background: #f59e0b; }
+        .stat-card .label { font-size: 14px; color: #666; margin-bottom: 8px; }
+        .stat-card .value { font-size: 32px; font-weight: 700; color: #1a1a2e; margin-bottom: 6px; }
+        .stat-card .sub { font-size: 13px; color: #999; }
+        .stat-card .sub .positive { color: #10b981; }
+
+        .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); gap: 20px; margin-bottom: 24px; }
+        .chart-card {
+            background: rgba(255, 255, 255, 0.95); border-radius: 16px; padding: 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        .chart-card.full-width { grid-column: 1 / -1; }
+        .chart-card h3 { font-size: 16px; color: #1a1a2e; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .chart-card .chart-note { font-size: 12px; color: #999; margin-bottom: 14px; line-height: 1.6; }
+        .cid {
+            display: inline-block; font-size: 11px; font-weight: 700; color: #1d4ed8;
+            background: #dbeafe; border-radius: 4px; padding: 1px 6px; vertical-align: 1px; letter-spacing: .3px;
+        }
+        .filter-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+        .filter-label { font-size: 12px; color: #666; }
+        .filter-select {
+            padding: 6px 10px; border: 1px solid #e2e8f0; border-radius: 8px;
+            font-size: 13px; color: #1a1a2e; background: #fff; cursor: pointer;
+        }
+        .chart-container { position: relative; height: 320px; width: 100%; }
+        .chart-container.tall { height: 360px; }
+        .chart-container.short { height: 250px; }
+        .facet-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; }
+        .facet { border: 1px solid #eef2f7; border-radius: 10px; padding: 14px 16px; background: #fcfdff; }
+        .facet-title { font-size: 13px; font-weight: 600; color: #1a1a2e; margin-bottom: 10px; }
+        .pending-card {
+            background: rgba(255,255,255,0.95); border-radius: 16px; padding: 24px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1); border: 1px dashed #cbd5e1;
+        }
+        .pending-body { font-size: 13px; color: #64748b; line-height: 1.8; background: #f8fafc; border-radius: 10px; padding: 18px 20px; margin-top: 12px; }
+
+        .table-card {
+            background: rgba(255, 255, 255, 0.95); border-radius: 16px; padding: 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1); margin-bottom: 24px; overflow-x: auto;
+        }
+        .table-card h3 { font-size: 16px; color: #1a1a2e; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .table-card .chart-note { font-size: 12px; color: #999; margin-bottom: 12px; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th, td { padding: 10px 12px; text-align: center; border-bottom: 1px solid #f0f0f0; white-space: nowrap; }
+        th { background: #f8fafc; font-weight: 600; color: #1a1a2e; }
+        tr:hover td { background: #f8fafc; }
+        td:first-child, th:first-child { text-align: left; padding-left: 16px; }
+        .star-tag { display: inline-block; color: #b45309; background: #fef3c7; border-radius: 4px; padding: 1px 7px; font-size: 11px; font-weight: 600; }
+
+        .section-title {
+            color: rgba(255, 255, 255, 0.95); font-size: 18px; font-weight: 600;
+            margin: 32px 0 16px 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+        }
+        .section-title .badge { font-size: 12px; background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 12px; }
+        .footer { text-align: center; color: rgba(255, 255, 255, 0.7); font-size: 13px; margin-top: 40px; padding-bottom: 20px; }
+
+        .toc-fab { position: fixed; right: 20px; bottom: 20px; z-index: 900; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+        .toc-btn {
+            width: 42px; height: 42px; border-radius: 50%; cursor: pointer; background: #ffffff; color: #1a1a2e;
+            border: 1px solid #e2e8f0; box-shadow: 0 2px 10px rgba(0,0,0,0.08); font-size: 15px; line-height: 1;
+            display: flex; align-items: center; justify-content: center; transition: background .15s, border-color .15s;
+        }
+        .toc-btn:hover { background: #f1f5f9; border-color: #2563eb; }
+        .toc-panel {
+            width: 196px; padding: 8px; border-radius: 12px; background: #ffffff; border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08); max-height: 62vh; overflow: auto;
+        }
+        .toc-panel[hidden] { display: none; }
+        .toc-title { font-size: 11px; color: #666; padding: 4px 8px 6px; letter-spacing: .5px; font-weight: 600; }
+        .toc-link { display: block; padding: 7px 10px; border-radius: 8px; color: #1a1a2e; text-decoration: none; font-size: 13px; border-left: 2px solid transparent; }
+        .toc-link:hover { background: #f1f5f9; }
+        .toc-link.active { color: #2563eb; border-left-color: #2563eb; background: #f1f5f9; }
+        .toc-back { margin-bottom: 6px; border-bottom: 1px solid #e2e8f0; border-radius: 8px 8px 0 0; }
+        @media (max-width: 768px) { .header h1 { font-size: 22px; } .charts-grid { grid-template-columns: 1fr; } .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 640px) { .toc-fab { right: 12px; bottom: 12px; } .toc-panel { width: 176px; } }
+        @media print { .toc-fab { display: none; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div>
+                <h1>🎯 战术领域 - 数据统计看板</h1>
+                <div class="subtitle">项目编号：1006 | 体感战术射击 · 单人 · 10 关 140 波 | 计划上线：2027-01-27 | 更新于 2026-12-25</div>
+            </div>
+            <a class="back-btn" href="index.html">← 返回看板总览</a>
+        </div>
+
+        <!-- ==================== 一、宏观数据（仅平台级指标） ==================== -->
+        <div id="sec-1" class="section-title">📊 一、宏观数据 <span class="badge">近30天 · 平台级</span></div>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="label"><span class="cid">A1</span> 活跃人数</div>
+                <div class="value">1,486</div>
+                <div class="sub">平台活跃角色数 | <span class="positive">↑ 9.4%</span> 较上周</div>
+            </div>
+            <div class="stat-card">
+                <div class="label"><span class="cid">A2</span> 游戏场次</div>
+                <div class="value">12,740</div>
+                <div class="sub">按开局场次计 | <span class="positive">↑ 11.2%</span> 较上周</div>
+            </div>
+            <div class="stat-card">
+                <div class="label"><span class="cid">A3</span> 平均游戏时长</div>
+                <div class="value">16.8 min</div>
+                <div class="sub">复用平台统计 | <span class="positive">↑ 2.7%</span> 较上周</div>
+            </div>
+        </div>
+
+        <div class="charts-grid">
+            <div class="chart-card full-width">
+                <h3><span class="cid">A4</span> 宏观趋势（活跃人数 × 游戏场次 × 平均游戏时长）</h3>
+                <div class="chart-note">三项均为不区分关卡/难度的平台级指标；平均游戏时长直接复用平台统计，不由 enter_game / end_game 差值自算</div>
+                <div class="chart-container"><canvas id="macroChart"></canvas></div>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <h3>📐 统计口径约定</h3>
+            <div class="chart-note">
+                <strong>结束原因：</strong>关卡结束统一通过 <code>end_game</code> 结束原因参数区分：1=通关 / 2=生命耗尽 / 3=时间耗尽 / 4=主动退出（返回关卡选择） / 5=暂停重开；退出和重开均不算失败或通关。<br>
+                <strong>波次与扣血：</strong>波次进度（到达波次）和扣血数据局内累计，仅胜负结算时随 <code>end_game</code> 汇总上报；中途退出与暂停重开不计入扣血统计，只统计到达波次与结束原因。<br>
+                <strong>命中率：</strong>命中次数 ÷ 射击次数；开战第一枪不耗弹，不计入射击。<br>
+                <strong>关卡净时长：</strong>扣扳机开战至结算，扣除暂停、加载、关前 CG 与首领入场特写；教学关前 4 波不计时，第 5 波限时说明结束后启动 300 秒倒计时。<br>
+                <strong>难度映射：</strong>1★ 教学关 / 1-1 / 2-1；2★ 1-2 / 2-2 / 2-4；3★ 1-3 / 2-3；4★ 2-5；5★ 2-6。全部关卡相关卡片统一按难度★筛选，筛选后平铺该难度下全部关卡，下拉不含「全部」选项。
+            </div>
+        </div>
+
+        <!-- ==================== 二、关卡表现 ==================== -->
+        <div id="sec-2" class="section-title">📈 二、关卡表现 <span class="badge">近30天 · 难度★筛选 + 多关平铺</span></div>
+
+        <div class="charts-grid">
+            <div class="chart-card">
+                <h3><span class="cid">B1</span> 开局关卡分布</h3>
+                <div class="chart-note">从各关开始游戏的场次占比，平铺当前难度下全部关卡</div>
+                <div class="filter-bar"><span class="filter-label">难度</span><select id="star-B1" class="filter-select" data-target="B1" onchange="onStarChange(this)"></select></div>
+                <div class="chart-container tall"><canvas id="b1Chart"></canvas></div>
+            </div>
+            <div class="chart-card">
+                <h3><span class="cid">B2</span> 各关通关率与结束原因构成</h3>
+                <div class="chart-note">按 <code>end_game</code> 结束原因拆分：通关 / 生命耗尽 / 时间耗尽 / 主动退出 / 暂停重开</div>
+                <div class="filter-bar"><span class="filter-label">难度</span><select id="star-B2" class="filter-select" data-target="B2" onchange="onStarChange(this)"></select></div>
+                <div class="chart-container tall"><canvas id="b2Chart"></canvas></div>
+            </div>
+        </div>
+
+        <div class="charts-grid">
+            <div class="chart-card">
+                <h3><span class="cid">B3</span> 首局通关率</h3>
+                <div class="chart-note">玩家账号首次挑战该关时的通关比例（新账号首次进入教学关、首次解锁进入下一关）</div>
+                <div class="filter-bar"><span class="filter-label">难度</span><select id="star-B3" class="filter-select" data-target="B3" onchange="onStarChange(this)"></select></div>
+                <div class="chart-container"><canvas id="b3Chart"></canvas></div>
+            </div>
+            <div class="chart-card">
+                <h3><span class="cid">B4</span> 首通尝试次数分布</h3>
+                <div class="chart-note">账号首次通关该关前经历的尝试次数分布，按关卡分组平铺对比</div>
+                <div class="filter-bar"><span class="filter-label">难度</span><select id="star-B4" class="filter-select" data-target="B4" onchange="onStarChange(this)"></select></div>
+                <div class="chart-container"><canvas id="b4Chart"></canvas></div>
+            </div>
+        </div>
+
+        <div class="charts-grid">
+            <div class="chart-card">
+                <h3><span class="cid">B5</span> 平均通关时长</h3>
+                <div class="chart-note">关卡净时长（秒）；对照 300 秒倒计时上限观察耗时压力</div>
+                <div class="filter-bar"><span class="filter-label">难度</span><select id="star-B5" class="filter-select" data-target="B5" onchange="onStarChange(this)"></select></div>
+                <div class="chart-container"><canvas id="b5Chart"></canvas></div>
+            </div>
+            <div class="chart-card">
+                <h3><span class="cid">B6</span> 失败及退出原因分布</h3>
+                <div class="chart-note">仅统计非通关结束：生命耗尽 / 时间耗尽 / 主动退出 / 暂停重开，按关卡分组平铺</div>
+                <div class="filter-bar"><span class="filter-label">难度</span><select id="star-B6" class="filter-select" data-target="B6" onchange="onStarChange(this)"></select></div>
+                <div class="chart-container"><canvas id="b6Chart"></canvas></div>
+            </div>
+        </div>
+
+        <div class="charts-grid">
+            <div class="chart-card full-width">
+                <h3><span class="cid">B8</span> 受伤局数与累计扣血量</h3>
+                <div class="chart-note">柱=受伤局数（次），折线=累计扣血量（点）；平铺当前难度下全部关卡。每次有效受伤扣 1 点生命，护盾道具可回 1 点；仅胜负结算汇总上报</div>
+                <div class="filter-bar"><span class="filter-label">难度</span><select id="star-B8" class="filter-select" data-target="B8" onchange="onStarChange(this)"></select></div>
+                <div class="chart-container"><canvas id="b8Chart"></canvas></div>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <h3><span class="cid">B7</span> 关卡平均数据表</h3>
+            <div class="chart-note">逐关口径与上方图表一致；命中率=命中次数/射击次数，得分=通关总分，时长=关卡净时长</div>
+            <div class="filter-bar"><span class="filter-label">难度</span><select id="star-B7" class="filter-select" data-target="B7" onchange="onStarChange(this)"></select></div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>关卡</th><th>难度</th><th>波次数</th><th>场次数</th><th>通关率</th>
+                        <th>首局通关率</th><th>平均命中率</th><th>平均得分</th><th>平均通关时长(s)</th><th>平均击倒</th>
+                    </tr>
+                </thead>
+                <tbody id="b7Body"></tbody>
+            </table>
+        </div>
+
+        <!-- ==================== 三、关卡难度 ==================== -->
+        <div id="sec-3" class="section-title">🧱 三、关卡难度 <span class="badge">近30天 · 难度★筛选 + 多关平铺</span></div>
+
+        <div class="charts-grid">
+            <div class="chart-card full-width">
+                <h3><span class="cid">C1</span> 各波次到达率</h3>
+                <div class="chart-note">到达第 N 波场次 ÷ 该关开局场次；波次进度局内累计，随胜负结算汇总上报；按难度与关卡筛选查看单关波次曲线</div>
+                <div class="filter-bar">
+                    <span class="filter-label">难度</span><select id="star-C1" class="filter-select" data-target="C1" onchange="onStarChange(this)"></select>
+                    <span class="filter-label">关卡</span><select id="lv-C1" class="filter-select" data-target="C1" onchange="onLevelChange(this)"></select>
+                </div>
+                <div class="chart-container tall"><canvas id="c1Chart"></canvas></div>
+            </div>
+        </div>
+
+        <div class="charts-grid">
+            <div class="chart-card full-width">
+                <h3><span class="cid">C2</span> 失败 / 退出 × 波次分布</h3>
+                <div class="chart-note">按结束波次拆分生命耗尽、时间耗尽与主动退出场次，定位卡点波次；按难度与关卡筛选查看单关波次分布</div>
+                <div class="filter-bar">
+                    <span class="filter-label">难度</span><select id="star-C2" class="filter-select" data-target="C2" onchange="onStarChange(this)"></select>
+                    <span class="filter-label">关卡</span><select id="lv-C2" class="filter-select" data-target="C2" onchange="onLevelChange(this)"></select>
+                </div>
+                <div class="chart-container tall"><canvas id="c2Chart"></canvas></div>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <h3><span class="cid">C3</span> 难度对照表</h3>
+            <div class="chart-note">按选关难度星级分组，校验 1~5 星难度设定与实际表现是否一致（难度星数不影响通关评级）</div>
+            <div class="filter-bar"><span class="filter-label">难度</span><select id="star-C3" class="filter-select" data-target="C3" onchange="onStarChange(this)"></select></div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>关卡</th><th>难度</th><th>全关波次</th><th>平均到达波次</th>
+                        <th>通关率</th><th>受伤局数占比</th><th>场均扣血(点)</th><th>生命耗尽占比</th><th>时间耗尽占比</th>
+                    </tr>
+                </thead>
+                <tbody id="c3Body"></tbody>
+            </table>
+        </div>
+
+        <!-- ==================== 四、战斗表现 ==================== -->
+        <div id="sec-4" class="section-title">⚔️ 四、战斗表现 <span class="badge">近30天 · 难度★筛选 + 多关平铺</span></div>
+
+        <div class="charts-grid">
+            <div class="chart-card">
+                <h3><span class="cid">D1</span> 各关平均命中率</h3>
+                <div class="chart-note">命中次数 ÷ 射击次数；开战第一枪不耗弹不计入射击</div>
+                <div class="filter-bar"><span class="filter-label">难度</span><select id="star-D1" class="filter-select" data-target="D1" onchange="onStarChange(this)"></select></div>
+                <div class="chart-container"><canvas id="d1Chart"></canvas></div>
+            </div>
+            <div class="chart-card">
+                <h3><span class="cid">D2</span> 通关得分与评级分布</h3>
+                <div class="chart-note">横轴=关卡，多段=评级（SSS≥18,600 / SS 17,600–18,599 / S 16,000–17,599 / A 14,000–15,999 / B 11,400–13,999 / C &lt;11,400，基准 20,000 分）；堆叠占比</div>
+                <div class="filter-bar"><span class="filter-label">难度</span><select id="star-D2" class="filter-select" data-target="D2" onchange="onStarChange(this)"></select></div>
+                <div id="d2Scores" class="chart-note" style="margin:-4px 0 10px;"></div>
+                <div class="chart-container"><canvas id="d2Chart"></canvas></div>
+            </div>
+        </div>
+
+        <div class="charts-grid">
+            <div class="chart-card">
+                <h3><span class="cid">D3</span> 击倒数与精准击倒占比</h3>
+                <div class="chart-note">柱=场均击倒数，折线=精准击倒占比；精准击倒仅正式关（头部命中击倒），教学关靶标无头部判定</div>
+                <div class="filter-bar"><span class="filter-label">难度</span><select id="star-D3" class="filter-select" data-target="D3" onchange="onStarChange(this)"></select></div>
+                <div class="chart-container"><canvas id="d3Chart"></canvas></div>
+            </div>
+            <div class="chart-card">
+                <h3><span class="cid">D4</span> 载具摧毁数</h3>
+                <div class="chart-note">地面车辆 1-1 / 1-3 / 2-3 / 2-4 / 2-6，载人直升机 2-1 / 2-6；机身不计入击倒；平铺当前难度下全部关卡</div>
+                <div class="filter-bar"><span class="filter-label">难度</span><select id="star-D4" class="filter-select" data-target="D4" onchange="onStarChange(this)"></select></div>
+                <div class="chart-container"><canvas id="d4Chart"></canvas></div>
+            </div>
+        </div>
+
+        <div class="pending-card">
+            <h3><span class="cid">D5</span> 误伤人质核算 <span class="star-tag">待游戏接入</span></h3>
+            <div class="pending-body">
+                编号保留，待游戏接入后确认口径。当前《战术领域》首发版策划案 v0.2 中无「人质」及误伤机制（仅地面车辆判定圈、乘员连带击倒、护盾道具回血），因此不预置图表与模拟数据；接入时按实际规则补充统计维度与埋点字段。
+            </div>
+        </div>
+
+        <!-- ==================== 五、玩家行为 ==================== -->
+        <div id="sec-5" class="section-title">🧭 五、玩家行为 <span class="badge">近30天 · 难度★筛选 + 多关平铺</span></div>
+
+        <div class="charts-grid">
+            <div class="chart-card">
+                <h3><span class="cid">E1</span> 开局来源分布</h3>
+                <div class="chart-note">选关页正常进入 / 结算「下一关」 / 结算「重试」 / 暂停「重新开始」；后三类走连续挑战，按关卡分组平铺</div>
+                <div class="filter-bar"><span class="filter-label">难度</span><select id="star-E1" class="filter-select" data-target="E1" onchange="onStarChange(this)"></select></div>
+                <div class="chart-container"><canvas id="e1Chart"></canvas></div>
+            </div>
+            <div class="chart-card">
+                <h3><span class="cid">E2</span> 主动重试与失败重试</h3>
+                <div class="chart-note">柱=通关后主动重试次数 / 失败后重试次数，折线=对应重试后通关率；平铺当前难度下全部关卡</div>
+                <div class="filter-bar"><span class="filter-label">难度</span><select id="star-E2" class="filter-select" data-target="E2" onchange="onStarChange(this)"></select></div>
+                <div class="chart-container"><canvas id="e2Chart"></canvas></div>
+            </div>
+        </div>
+
+        <div class="charts-grid">
+            <div class="chart-card">
+                <h3><span class="cid">E3</span> 通关后去向</h3>
+                <div class="chart-note">下一关 / 重试 / 返回选关（含按返回键）；2-6 通关隐藏「下一关」，仅重试与返回</div>
+                <div class="filter-bar"><span class="filter-label">难度</span><select id="star-E3" class="filter-select" data-target="E3" onchange="onStarChange(this)"></select></div>
+                <div class="chart-container"><canvas id="e3Chart"></canvas></div>
+            </div>
+            <div class="chart-card">
+                <h3><span class="cid">E4</span> 连续挑战使用率</h3>
+                <div class="chart-note">沿用原玩家身份、战斗角色和校准结果直接进入下一局的比例</div>
+                <div class="filter-bar"><span class="filter-label">难度</span><select id="star-E4" class="filter-select" data-target="E4" onchange="onStarChange(this)"></select></div>
+                <div class="chart-container"><canvas id="e4Chart"></canvas></div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>战术领域 数据统计看板 | 项目编号：1006 | 本地 Git 仓库管理</p>
+        </div>
+    </div>
+
+    <div class="toc-fab" id="tocFab">
+        <div class="toc-panel" id="tocPanel">
+            <div class="toc-title">页面目录</div>
+            <a class="toc-link toc-back" href="index.html">&larr; 返回看板总览</a>
+            <a class="toc-link" href="#sec-1">一、宏观数据 平台级</a>
+            <a class="toc-link" href="#sec-2">二、关卡表现</a>
+            <a class="toc-link" href="#sec-3">三、关卡难度</a>
+            <a class="toc-link" href="#sec-4">四、战斗表现</a>
+            <a class="toc-link" href="#sec-5">五、玩家行为</a>
+        </div>
+        <button class="toc-btn" id="tocToggle" title="目录" aria-label="目录">&#9776;</button>
+        <button class="toc-btn" id="tocTop" title="回到顶部" aria-label="回到顶部">&uarr;</button>
+    </div>
+
+    <script>
+    // ==================== 基础维度 ====================
+    const LEVELS = ['教学关', '1-1', '1-2', '1-3', '2-1', '2-2', '2-3', '2-4', '2-5', '2-6'];
+    const STAR = { '教学关': 1, '1-1': 1, '1-2': 2, '1-3': 3, '2-1': 1, '2-2': 2, '2-3': 3, '2-4': 2, '2-5': 4, '2-6': 5 };
+    const WAVES = { '教学关': 12, '1-1': 16, '1-2': 12, '1-3': 14, '2-1': 18, '2-2': 12, '2-3': 13, '2-4': 14, '2-5': 14, '2-6': 15 };
+    const STARS = [1, 2, 3, 4, 5];
+    const REASONS = ['通关', '生命耗尽', '时间耗尽', '主动退出', '暂停重开'];
+    const RATINGS = ['SSS', 'SS', 'S', 'A', 'B', 'C'];
+    const COLORS = ['#2563eb', '#0ea5e9', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444', '#64748b'];
+    const charts = {};
+    const STATE = {};
+    const RENDER = {};
+    const CARD_KEYS = ['B1','B2','B3','B4','B5','B6','B8','B7','C1','C2','C3','D1','D2','D3','D4','E1','E2','E3','E4'];
+    CARD_KEYS.forEach(function (k) { STATE[k] = 1; });
+    const LEVEL_SEL = { C1: '教学关', C2: '教学关' };
+
+    function seeded(n) { return ((n * 9301 + 49297) % 233280) / 233280; }
+    function levelsByStar(s) { return LEVELS.filter(function (x) { return STAR[x] === s; }); }
+    function starOptions(selected) {
+        return STARS.map(function (s) {
+            return '<option value="' + s + '"' + (s === selected ? ' selected' : '') + '>' + s + '★</option>';
+        }).join('');
+    }
+    function levelOptions(levels, selected) {
+        return levels.map(function (x) {
+            return '<option value="' + x + '"' + (x === selected ? ' selected' : '') + '>' + x + '</option>';
+        }).join('');
+    }
+    function refreshLevelSelect(key) {
+        const el = document.getElementById('lv-' + key);
+        if (!el || !LEVEL_SEL[key]) { return; }
+        const pool = levelsByStar(STATE[key]);
+        if (pool.indexOf(LEVEL_SEL[key]) < 0) { LEVEL_SEL[key] = pool[0]; }
+        el.innerHTML = levelOptions(pool, LEVEL_SEL[key]);
+    }
+    function mkChart(id, cfg) {
+        try {
+            if (charts[id]) { charts[id].destroy(); }
+            const el = document.getElementById(id);
+            if (!el || typeof Chart === 'undefined') { return null; }
+            charts[id] = new Chart(el, cfg);
+            return charts[id];
+        } catch (e) { console.warn('chart init failed: ' + id, e); return null; }
+    }
+    function baseOpts(extra) {
+        const o = { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+                    plugins: { legend: { labels: { font: { size: 11 }, boxWidth: 12, padding: 8 } } } };
+        if (extra) { Object.keys(extra).forEach(function (k) { o[k] = extra[k]; }); }
+        return o;
+    }
+    function pct(n) { return n.toFixed(1) + '%'; }
+
+    // ==================== 示例数据（按策划案关卡结构生成） ====================
+    const DATA = {};
+    LEVELS.forEach(function (lv, i) {
+        const s = STAR[lv], w = WAVES[lv];
+        const r = function (k) { return seeded(i * 37 + k * 11); };
+        const sessions = Math.round(5400 - i * 380 + r(1) * 260);
+        const passRate = Math.max(0.28, Math.min(0.92, 0.91 - (s - 1) * 0.112 - i * 0.013));
+        const pass = Math.round(sessions * passRate);
+        const rest = sessions - pass;
+        const hp = Math.round(rest * (0.50 + r(2) * 0.08));
+        const time = Math.round(rest * (0.22 + r(3) * 0.06));
+        const quit = Math.round(rest * (0.12 + r(4) * 0.04));
+        const restart = Math.max(0, rest - hp - time - quit);
+        const hitRate = +(60 - (s - 1) * 5.4 - i * 0.62 + r(5) * 2).toFixed(1);
+        const avgClearSec = Math.min(292, Math.round(116 + s * 26 + i * 7 + r(6) * 12));
+        const score = Math.round(19400 - (s - 1) * 1350 - i * 280 + r(7) * 600);
+        const hurtSessions = Math.round(sessions * (0.24 + (s - 1) * 0.12 + r(8) * 0.05));
+        const damageTotal = Math.round(hurtSessions * (1.25 + (s - 1) * 0.48 + r(9) * 0.25));
+        const waveReach = [];
+        for (let k = 1; k <= w; k++) {
+            const v = 100 - (100 - passRate * 100) * Math.pow(k / w, 1.35);
+            waveReach.push(+(v - (k === w ? 0 : r(30 + k) * 1.1)).toFixed(1));
+        }
+        waveReach[w - 1] = +(passRate * 100).toFixed(1);
+        const waveEnd = [];
+        for (let k = 1; k <= w; k++) {
+            const share = 1 / w * (0.65 + (k / w) * 1.1);
+            waveEnd.push({
+                hp: Math.round(hp * share * (0.8 + r(60 + k) * 0.4)),
+                time: Math.round(time * share * (0.7 + r(80 + k) * 0.6)),
+                quit: Math.round(quit * share * (0.8 + r(100 + k) * 0.4))
+            });
+        }
+        const rw = s === 1 ? [42, 26, 18, 9, 4, 1] : s === 2 ? [18, 24, 26, 18, 10, 4] :
+                   s === 3 ? [7, 14, 22, 28, 20, 9] : s === 4 ? [3, 7, 14, 24, 32, 20] : [1, 3, 8, 16, 30, 42];
+        const rating = rw.map(function (x) { return Math.round(pass * x / 100); });
+        const firstPassRate = +(passRate * (0.76 + r(11) * 0.12) * 100).toFixed(1);
+        const tries = [Math.round(pass * 0.52), Math.round(pass * 0.24), Math.round(pass * 0.13), Math.round(pass * 0.07), Math.round(pass * 0.04)];
+        const source = {
+            '选关页正常进入': Math.round(sessions * (0.40 + r(12) * 0.06)),
+            '结算「下一关」': Math.round(sessions * (0.24 + r(13) * 0.05)),
+            '结算「重试」': Math.round(sessions * (0.22 + r(14) * 0.05))
+        };
+        source['暂停「重新开始」'] = Math.max(0, sessions - source['选关页正常进入'] - source['结算「下一关」'] - source['结算「重试」']);
+        const afterPass = lv === '2-6'
+            ? { '重试': Math.round(pass * 0.44), '返回选关': Math.round(pass * 0.56), '下一关': 0 }
+            : { '下一关': Math.round(pass * (0.62 + r(15) * 0.06)), '重试': Math.round(pass * 0.20), '返回选关': 0 };
+        if (afterPass['下一关'] > 0) { afterPass['返回选关'] = pass - afterPass['下一关'] - afterPass['重试']; }
+        const retryActive = Math.round(pass * 0.26), retryFail = Math.round(rest * 0.88);
+        const vehicle = { ground: (lv === '2-1' ? 0 : Math.round(260 + r(16) * 180)),
+                          heli: (lv === '2-1' || lv === '2-6' ? Math.round(180 + r(18) * 120) : 0) };
+
+        DATA[lv] = {
+            level: lv, star: s, waves: w, sessions: sessions, pass: pass, passRate: passRate,
+            endReasons: [pass, hp, time, quit, restart],
+            firstPassRate: firstPassRate, tries: tries, avgClearSec: avgClearSec,
+            hitRate: hitRate, score: score, rating: rating,
+            hurtSessions: hurtSessions, damageTotal: damageTotal, damageAvg: +(damageTotal / sessions).toFixed(2),
+            waveReach: waveReach, waveEnd: waveEnd,
+            knockdowns: +(10 + w * 1.35 + r(20) * 4).toFixed(1),
+            preciseRate: lv === '教学关' ? 0 : +(28 + (s - 1) * 3.2 + r(21) * 6).toFixed(1),
+            source: source, afterPass: afterPass,
+            retryActive: retryActive, retryActiveWin: +(passRate * 0.72).toFixed(1),
+            retryFail: retryFail, retryFailWin: +(passRate * 0.58).toFixed(1),
+            vehicle: vehicle
+        };
+    });
+
+    // ==================== 难度筛选 ====================
+    function onStarChange(el) {
+        const key = el.getAttribute('data-target');
+        STATE[key] = Number(el.value);
+        if (LEVEL_SEL[key]) { refreshLevelSelect(key); }
+        if (RENDER[key]) { try { RENDER[key](); } catch (e) { console.warn('render failed: ' + key, e); } }
+    }
+    function onLevelChange(el) {
+        const key = el.getAttribute('data-target');
+        if (!LEVEL_SEL[key]) { return; }
+        LEVEL_SEL[key] = el.value;
+        if (RENDER[key]) { try { RENDER[key](); } catch (e) { console.warn('render failed: ' + key, e); } }
+    }
+
+    // ==================== A4 宏观趋势 ====================
+    const MACRO_DATES = ['11/26', '11/28', '11/30', '12/02', '12/04', '12/06', '12/08', '12/10', '12/12', '12/14', '12/16', '12/18', '12/20', '12/22', '12/24'];
+    const MACRO_ACTIVE = [1120, 1165, 1180, 1210, 1195, 1250, 1280, 1310, 1290, 1340, 1380, 1365, 1410, 1440, 1486];
+    const MACRO_SESSIONS = [9420, 9680, 9910, 10240, 10180, 10620, 10950, 11180, 11040, 11520, 11890, 11760, 12130, 12410, 12740];
+    const MACRO_DURATION = [15.2, 15.5, 15.4, 15.9, 15.8, 16.1, 16.0, 16.3, 16.2, 16.4, 16.5, 16.3, 16.6, 16.7, 16.8];
+    mkChart('macroChart', {
+        type: 'bar',
+        data: { labels: MACRO_DATES, datasets: [
+            { label: '活跃人数(人)', data: MACRO_ACTIVE, type: 'line', borderColor: '#2563eb', backgroundColor: '#2563eb', borderWidth: 2, pointRadius: 3, tension: 0.3, yAxisID: 'y1', order: 1 },
+            { label: '游戏场次(次)', data: MACRO_SESSIONS, backgroundColor: 'rgba(14,165,233,0.55)', borderRadius: 5, barThickness: 24, yAxisID: 'y1', order: 2 },
+            { label: '平均游戏时长(min)', data: MACRO_DURATION, type: 'line', borderColor: '#f59e0b', backgroundColor: '#f59e0b', borderWidth: 2, borderDash: [5, 3], pointRadius: 3, tension: 0.3, yAxisID: 'y2', order: 0 }
+        ] },
+        options: baseOpts({ scales: {
+            x: { grid: { display: false } },
+            y1: { position: 'left', beginAtZero: true, suggestedMax: 14500, title: { display: true, text: '人数 / 场次', font: { size: 11 } } },
+            y2: { position: 'right', beginAtZero: true, suggestedMax: 20, grid: { display: false }, title: { display: true, text: '时长(min)', font: { size: 11 } } }
+        } })
+    });
+
+    // ==================== B1 ~ B8 ====================
+    RENDER.B1 = function () {
+        const lv = levelsByStar(STATE.B1);
+        mkChart('b1Chart', {
+            type: 'bar',
+            data: { labels: lv, datasets: [{ label: '开局场次', data: lv.map(function (x) { return DATA[x].sessions; }), backgroundColor: 'rgba(37,99,235,0.72)', borderRadius: 5, barThickness: 30 }] },
+            options: baseOpts({ plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { beginAtZero: true } } })
+        });
+    };
+    RENDER.B2 = function () {
+        const lv = levelsByStar(STATE.B2);
+        const ds = REASONS.map(function (name, idx) {
+            return { label: name, data: lv.map(function (x) { return +(DATA[x].endReasons[idx] / DATA[x].sessions * 100).toFixed(1); }),
+                     backgroundColor: COLORS[idx], borderRadius: 3, barThickness: 30 };
+        });
+        mkChart('b2Chart', { type: 'bar', data: { labels: lv, datasets: ds },
+            options: baseOpts({ scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, max: 100, title: { display: true, text: '占比(%)', font: { size: 11 } } } } })
+        });
+    };
+    RENDER.B3 = function () {
+        const lv = levelsByStar(STATE.B3);
+        mkChart('b3Chart', { type: 'bar',
+            data: { labels: lv, datasets: [{ label: '首局通关率(%)', data: lv.map(function (x) { return DATA[x].firstPassRate; }), backgroundColor: 'rgba(16,185,129,0.72)', borderRadius: 5, barThickness: 30 }] },
+            options: baseOpts({ plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { beginAtZero: true, max: 100 } } })
+        });
+    };
+    RENDER.B4 = function () {
+        const lv = levelsByStar(STATE.B4);
+        const ds = lv.map(function (x, i) {
+            return { label: x, data: DATA[x].tries, backgroundColor: COLORS[i % COLORS.length], borderRadius: 4, barThickness: 22 };
+        });
+        mkChart('b4Chart', { type: 'bar',
+            data: { labels: ['1次', '2次', '3次', '4次', '5次及以上'], datasets: ds },
+            options: baseOpts({ scales: { x: { grid: { display: false } }, y: { beginAtZero: true } } })
+        });
+    };
+    RENDER.B5 = function () {
+        const lv = levelsByStar(STATE.B5);
+        mkChart('b5Chart', { type: 'bar',
+            data: { labels: lv, datasets: [{ label: '平均通关时长(s)', data: lv.map(function (x) { return DATA[x].avgClearSec; }), backgroundColor: 'rgba(245,158,11,0.72)', borderRadius: 5, barThickness: 30 }] },
+            options: baseOpts({ plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { beginAtZero: true, suggestedMax: 320 } } })
+        });
+    };
+    RENDER.B6 = function () {
+        const lv = levelsByStar(STATE.B6);
+        const reasons = ['生命耗尽', '时间耗尽', '主动退出', '暂停重开'];
+        const ds = lv.map(function (x, i) {
+            return { label: x, data: reasons.map(function (_, j) { return DATA[x].endReasons[j + 1]; }), backgroundColor: COLORS[i % COLORS.length], borderRadius: 4, barThickness: 22 };
+        });
+        mkChart('b6Chart', { type: 'bar', data: { labels: reasons, datasets: ds },
+            options: baseOpts({ scales: { x: { grid: { display: false } }, y: { beginAtZero: true } } })
+        });
+    };
+    RENDER.B8 = function () {
+        const lv = levelsByStar(STATE.B8);
+        mkChart('b8Chart', { type: 'bar',
+            data: { labels: lv, datasets: [
+                { label: '受伤局数(次)', data: lv.map(function (x) { return DATA[x].hurtSessions; }), backgroundColor: 'rgba(239,68,68,0.65)', borderRadius: 5, barThickness: 34, yAxisID: 'y1' },
+                { label: '累计扣血量(点)', data: lv.map(function (x) { return DATA[x].damageTotal; }), type: 'line', borderColor: '#f59e0b', backgroundColor: '#f59e0b', borderWidth: 2, pointRadius: 4, tension: 0.25, yAxisID: 'y2' }
+            ] },
+            options: baseOpts({ scales: {
+                x: { grid: { display: false } },
+                y1: { position: 'left', beginAtZero: true, title: { display: true, text: '受伤局数(次)', font: { size: 11 } } },
+                y2: { position: 'right', beginAtZero: true, grid: { display: false }, title: { display: true, text: '累计扣血(点)', font: { size: 11 } } }
+            } })
+        });
+    };
+    RENDER.B7 = function () {
+        const lv = levelsByStar(STATE.B7);
+        const body = document.getElementById('b7Body');
+        if (!body) { return; }
+        body.innerHTML = lv.map(function (x) {
+            const d = DATA[x];
+            return '<tr><td>' + x + '</td><td><span class="star-tag">' + d.star + '★</span></td><td>' + d.waves + '</td><td>' + d.sessions.toLocaleString() + '</td>' +
+                '<td>' + pct(d.passRate * 100) + '</td><td>' + pct(d.firstPassRate) + '</td><td>' + pct(d.hitRate) + '</td>' +
+                '<td>' + d.score.toLocaleString() + '</td><td>' + d.avgClearSec + '</td><td>' + d.knockdowns + '</td></tr>';
+        }).join('');
+    };
+
+    // ==================== C1 ~ C3（波次按难度 + 关卡双筛选） ====================
+    RENDER.C1 = function () {
+        const lv = LEVEL_SEL.C1;
+        const d = DATA[lv];
+        const labels = d.waveReach.map(function (_, i) { return 'W' + (i + 1); });
+        mkChart('c1Chart', { type: 'line',
+            data: { labels: labels, datasets: [{ label: lv + ' 到达率(%)', data: d.waveReach, borderColor: '#2563eb', backgroundColor: 'rgba(37,99,235,0.12)', fill: true, borderWidth: 2, pointRadius: 3, tension: 0.25 }] },
+            options: baseOpts({ plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { beginAtZero: true, max: 100 } } })
+        });
+    };
+    RENDER.C2 = function () {
+        const lv = LEVEL_SEL.C2;
+        const d = DATA[lv];
+        const labels = d.waveEnd.map(function (_, i) { return 'W' + (i + 1); });
+        mkChart('c2Chart', { type: 'bar',
+            data: { labels: labels, datasets: [
+                { label: '生命耗尽', data: d.waveEnd.map(function (y) { return y.hp; }), backgroundColor: '#ef4444', barThickness: 22 },
+                { label: '时间耗尽', data: d.waveEnd.map(function (y) { return y.time; }), backgroundColor: '#f59e0b', barThickness: 22 },
+                { label: '主动退出', data: d.waveEnd.map(function (y) { return y.quit; }), backgroundColor: '#64748b', barThickness: 22 }
+            ] },
+            options: baseOpts({ scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, beginAtZero: true } } })
+        });
+    };
+    RENDER.C3 = function () {
+        const lv = levelsByStar(STATE.C3);
+        const body = document.getElementById('c3Body');
+        if (!body) { return; }
+        body.innerHTML = lv.map(function (x) {
+            const d = DATA[x];
+            const avgWave = d.waveReach.reduce(function (a, b) { return a + b; }, 0) / 100;
+            return '<tr><td>' + x + '</td><td><span class="star-tag">' + d.star + '★</span></td><td>' + d.waves + '</td>' +
+                '<td>' + avgWave.toFixed(1) + '</td><td>' + pct(d.passRate * 100) + '</td>' +
+                '<td>' + pct(d.hurtSessions / d.sessions * 100) + '</td><td>' + d.damageAvg.toFixed(2) + '</td>' +
+                '<td>' + pct(d.endReasons[1] / d.sessions * 100) + '</td><td>' + pct(d.endReasons[2] / d.sessions * 100) + '</td></tr>';
+        }).join('');
+    };
+
+    // ==================== D1 ~ D4 ====================
+    RENDER.D1 = function () {
+        const lv = levelsByStar(STATE.D1);
+        mkChart('d1Chart', { type: 'bar',
+            data: { labels: lv, datasets: [{ label: '平均命中率(%)', data: lv.map(function (x) { return DATA[x].hitRate; }), backgroundColor: 'rgba(14,165,233,0.72)', borderRadius: 5, barThickness: 30 }] },
+            options: baseOpts({ plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { beginAtZero: true, max: 80 } } })
+        });
+    };
+    RENDER.D2 = function () {
+        const lv = levelsByStar(STATE.D2);
+        const ds = RATINGS.map(function (rt, i) {
+            return { label: rt, data: lv.map(function (x) {
+                const d = DATA[x], total = d.rating.reduce(function (a, b) { return a + b; }, 0);
+                return total ? +(d.rating[i] / total * 100).toFixed(1) : 0;
+            }), backgroundColor: COLORS[i], borderRadius: 2, barThickness: 34 };
+        });
+        const scoreEl = document.getElementById('d2Scores');
+        if (scoreEl) { scoreEl.textContent = '各关平均通关总分：' + lv.map(function (x) { return x + ' ' + DATA[x].score.toLocaleString(); }).join(' ｜ '); }
+        mkChart('d2Chart', { type: 'bar', data: { labels: lv, datasets: ds },
+            options: baseOpts({ scales: {
+                x: { stacked: true, grid: { display: false } },
+                y: { stacked: true, max: 100, title: { display: true, text: '占比(%)', font: { size: 11 } } }
+            } })
+        });
+    };
+    RENDER.D3 = function () {
+        const lv = levelsByStar(STATE.D3);
+        mkChart('d3Chart', { type: 'bar',
+            data: { labels: lv, datasets: [
+                { label: '场均击倒数(次)', data: lv.map(function (x) { return DATA[x].knockdowns; }), backgroundColor: 'rgba(37,99,235,0.65)', borderRadius: 5, barThickness: 30, yAxisID: 'y1' },
+                { label: '精准击倒占比(%)', data: lv.map(function (x) { return DATA[x].preciseRate; }), type: 'line', borderColor: '#10b981', backgroundColor: '#10b981', borderWidth: 2, pointRadius: 4, tension: 0.25, yAxisID: 'y2' }
+            ] },
+            options: baseOpts({ scales: {
+                x: { grid: { display: false } },
+                y1: { position: 'left', beginAtZero: true, title: { display: true, text: '击倒数(次)', font: { size: 11 } } },
+                y2: { position: 'right', beginAtZero: true, max: 60, grid: { display: false }, title: { display: true, text: '精准占比(%)', font: { size: 11 } } }
+            } })
+        });
+    };
+    RENDER.D4 = function () {
+        const lv = levelsByStar(STATE.D4);
+        mkChart('d4Chart', { type: 'bar',
+            data: { labels: lv, datasets: [
+                { label: '地面车辆', data: lv.map(function (x) { return DATA[x].vehicle.ground; }), backgroundColor: 'rgba(37,99,235,0.72)', borderRadius: 4, barThickness: 22 },
+                { label: '载人直升机', data: lv.map(function (x) { return DATA[x].vehicle.heli; }), backgroundColor: 'rgba(14,165,233,0.72)', borderRadius: 4, barThickness: 22 }
+            ] },
+            options: baseOpts({ scales: { x: { stacked: true, grid: { display: false } }, y: { beginAtZero: true } } })
+        });
+    };
+
+    // ==================== E1 ~ E4 ====================
+    RENDER.E1 = function () {
+        const lv = levelsByStar(STATE.E1);
+        const src = ['选关页正常进入', '结算「下一关」', '结算「重试」', '暂停「重新开始」'];
+        const ds = lv.map(function (x, i) {
+            return { label: x, data: src.map(function (k) { return DATA[x].source[k]; }), backgroundColor: COLORS[i % COLORS.length], borderRadius: 4, barThickness: 22 };
+        });
+        mkChart('e1Chart', { type: 'bar', data: { labels: src, datasets: ds },
+            options: baseOpts({ scales: { x: { grid: { display: false } }, y: { beginAtZero: true } } })
+        });
+    };
+    RENDER.E2 = function () {
+        const lv = levelsByStar(STATE.E2);
+        mkChart('e2Chart', { type: 'bar',
+            data: { labels: lv, datasets: [
+                { label: '通关后主动重试(次)', data: lv.map(function (x) { return DATA[x].retryActive; }), backgroundColor: 'rgba(37,99,235,0.68)', borderRadius: 4, barThickness: 20, yAxisID: 'y1' },
+                { label: '失败后重试(次)', data: lv.map(function (x) { return DATA[x].retryFail; }), backgroundColor: 'rgba(139,92,246,0.68)', borderRadius: 4, barThickness: 20, yAxisID: 'y1' },
+                { label: '主动重试通关率(%)', data: lv.map(function (x) { return DATA[x].retryActiveWin; }), type: 'line', borderColor: '#10b981', backgroundColor: '#10b981', borderWidth: 2, pointRadius: 3, yAxisID: 'y2' },
+                { label: '失败重试通关率(%)', data: lv.map(function (x) { return DATA[x].retryFailWin; }), type: 'line', borderColor: '#f59e0b', backgroundColor: '#f59e0b', borderWidth: 2, borderDash: [4, 3], pointRadius: 3, yAxisID: 'y2' }
+            ] },
+            options: baseOpts({ scales: {
+                x: { grid: { display: false } },
+                y1: { position: 'left', beginAtZero: true, title: { display: true, text: '发起次数', font: { size: 11 } } },
+                y2: { position: 'right', beginAtZero: true, max: 100, grid: { display: false }, title: { display: true, text: '通关率(%)', font: { size: 11 } } }
+            } })
+        });
+    };
+    RENDER.E3 = function () {
+        const lv = levelsByStar(STATE.E3);
+        const keys = ['下一关', '重试', '返回选关'];
+        const ds = keys.map(function (k, i) {
+            return { label: k, data: lv.map(function (x) { return +(DATA[x].afterPass[k] / DATA[x].pass * 100).toFixed(1); }), backgroundColor: ['#10b981', '#f59e0b', '#64748b'][i], borderRadius: 3, barThickness: 30 };
+        });
+        mkChart('e3Chart', { type: 'bar', data: { labels: lv, datasets: ds },
+            options: baseOpts({ scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, max: 100, title: { display: true, text: '占比(%)', font: { size: 11 } } } } })
+        });
+    };
+    RENDER.E4 = function () {
+        const lv = levelsByStar(STATE.E4);
+        mkChart('e4Chart', { type: 'bar',
+            data: { labels: lv, datasets: [{ label: '连续挑战使用率(%)', data: lv.map(function (x) {
+                const d = DATA[x], cont = d.source['结算「下一关」'] + d.source['结算「重试」'] + d.source['暂停「重新开始」'];
+                return +(cont / d.sessions * 100).toFixed(1);
+            }), backgroundColor: 'rgba(37,99,235,0.72)', borderRadius: 5, barThickness: 30 }] },
+            options: baseOpts({ plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { beginAtZero: true, max: 100 } } })
+        });
+    };
+
+    // ==================== 初始化 ====================
+    CARD_KEYS.forEach(function (key) {
+        const el = document.getElementById('star-' + key);
+        if (el) { el.innerHTML = starOptions(STATE[key]); }
+        if (LEVEL_SEL[key]) { refreshLevelSelect(key); }
+        try { RENDER[key](); } catch (e) { console.warn('render failed: ' + key, e); }
+    });
+    window.addEventListener('resize', function () {
+        Object.keys(charts).forEach(function (id) {
+            if (charts[id]) { try { charts[id].resize(); } catch (e) {} }
+        });
+    });
+
+    // ==================== 悬浮目录 ====================
+    (function () {
+        const panel = document.getElementById('tocPanel');
+        const toggle = document.getElementById('tocToggle');
+        const topBtn = document.getElementById('tocTop');
+        if (!panel || !toggle) { return; }
+        const links = Array.prototype.slice.call(panel.querySelectorAll('.toc-link'));
+        const KEY = 'db1006_toc_open';
+        panel.hidden = localStorage.getItem(KEY) !== '1';
+        toggle.addEventListener('click', function () {
+            panel.hidden = !panel.hidden;
+            localStorage.setItem(KEY, panel.hidden ? '0' : '1');
+        });
+        if (topBtn) { topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); }); }
+        links.forEach(function (a) {
+            a.addEventListener('click', function () {
+                links.forEach(function (x) { x.classList.remove('active'); });
+                if (a.getAttribute('href') && a.getAttribute('href').charAt(0) === '#') { a.classList.add('active'); }
+            });
+        });
+    })();
+    </script>
+</body>
+</html>

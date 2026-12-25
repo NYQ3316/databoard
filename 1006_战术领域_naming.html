@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1006《战术领域》事件与属性命名</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: #f5f7fa; padding: 30px 20px; line-height: 1.5;
+        }
+        .container { max-width: 1000px; margin: 0 auto; }
+        .header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #0f766e 100%);
+            border-radius: 12px; padding: 24px 28px; margin-bottom: 24px;
+            box-shadow: 0 4px 16px rgba(30,58,138,0.25);
+            display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+        }
+        .header h1 { font-size: 22px; color: #fff; margin-bottom: 6px; }
+        .header .meta { font-size: 13px; color: rgba(255,255,255,0.92); }
+        .event-block {
+            background: #fff; border-radius: 12px; padding: 24px 28px;
+            margin-bottom: 20px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); scroll-margin-top: 16px;
+        }
+        .event-title {
+            font-size: 16px; font-weight: 600; color: #1a1a2e;
+            margin-bottom: 14px; padding-bottom: 10px;
+            border-bottom: 2px solid #1e3a8a; display: inline-block;
+        }
+        .event-desc {
+            font-size: 13px; color: #666; margin-bottom: 14px;
+            background: #eff6ff; padding: 10px 14px; border-radius: 8px;
+            border-left: 3px solid #1e3a8a;
+        }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
+        colgroup col:first-child { width: 185px; }
+        colgroup col:nth-child(2) { width: 110px; }
+        colgroup col:nth-child(3) { width: 80px; }
+        colgroup col:nth-child(4) { width: auto; }
+        colgroup col:nth-child(5) { width: 200px; }
+        colgroup col:nth-child(6) { width: 90px; }
+        th { text-align: left; padding: 10px 12px; font-weight: 600; color: #666; border-bottom: 2px solid #e8e8e8; background: #fafafa; }
+        td { padding: 10px 12px; border-bottom: 1px solid #f0f0f0; vertical-align: top; }
+        tr:hover { background: #fafafa; }
+        .field-name {
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', monospace;
+            font-size: 12px; color: #0c4a6e; background: #e0f2fe;
+            padding: 2px 8px; border-radius: 4px; font-weight: 500;
+        }
+        .type-tag { display: inline-block; padding: 2px 10px; border-radius: 4px; font-size: 12px; font-weight: 500; }
+        .type-string { background: #e6f7ff; color: #096dd9; }
+        .type-int { background: #f6ffed; color: #389e0d; }
+        .type-float { background: #fff2f0; color: #cf1322; }
+        .type-time { background: #f9f0ff; color: #531dab; }
+        .type-list { background: #fff7e6; color: #d46b08; }
+        .type-object { background: #fef9c3; color: #854d0e; }
+        .note-row td { text-align: left; background: #eff6ff; color: #1e3a8a; font-size: 12px; padding: 8px 12px; }
+        .note-row td code { background: #dbeafe; padding: 1px 5px; border-radius: 3px; font-family: 'SF Mono', Monaco, monospace; }
+        .scope-tag { display: inline-block; padding: 2px 10px; border-radius: 4px; font-size: 12px; font-weight: 500; }
+        .scope-required { background: #fff1f0; color: #cf1322; }
+        .scope-common { background: #e6f7ff; color: #096dd9; }
+        .scope-project { background: #f6ffed; color: #389e0d; }
+        .example { font-family: 'SF Mono', Monaco, monospace; font-size: 12px; color: #595959; word-break: break-all; }
+        .sub-field td:first-child { padding-left: 28px; }
+        .sub-field .field-name { background: #f0fdf4; color: #166534; }
+
+        html { color-scheme: light dark; scroll-behavior: smooth; }
+        @media (prefers-color-scheme: dark) {
+            body { background: #0b1220; color: #cbd5e1; }
+            .container { color: #cbd5e1; }
+            .header { background: linear-gradient(135deg, #1e3a8a 0%, #115e59 100%); box-shadow: 0 4px 16px rgba(0,0,0,0.45); }
+            .header h1, .header .meta, .header p, .header div, .header span { color: #f1f5f9; }
+            .event-block { background: #131c31; box-shadow: 0 2px 12px rgba(0,0,0,0.45); }
+            .event-title { color: #f1f5f9; border-bottom-color: #334155; }
+            .event-desc { background: #0f172a; color: #94a3b8; border-left-color: #334155; }
+            th { color: #94a3b8; background: #0f172a; border-bottom-color: #1e293b; }
+            td { border-bottom-color: #1e293b; }
+            tr:hover, tr:hover td { background: #1e293b; }
+            .field-name { color: #93c5fd; background: transparent; }
+            .example { color: #94a3b8; }
+            .note-row td { background: #0f172a; color: #93c5fd !important; }
+            .note-row td code { background: #1e293b; color: #93c5fd; }
+            .type-string { background: rgba(56,189,248,0.15); color: #7dd3fc; }
+            .type-int { background: rgba(250,204,21,0.15); color: #fcd34d; }
+            .type-float { background: rgba(167,139,250,0.15); color: #c4b5fd; }
+            .type-time { background: rgba(192,132,252,0.15); color: #d8b4fe; }
+            .type-list { background: rgba(74,222,128,0.15); color: #86efac; }
+            .type-object { background: rgba(251,191,36,0.15); color: #fcd34d; }
+            .scope-required { background: rgba(248,113,113,0.15); color: #fca5a5; }
+            .scope-common { background: rgba(56,189,248,0.15); color: #7dd3fc; }
+            .scope-project { background: rgba(74,222,128,0.15); color: #86efac; }
+        }
+
+        .back-btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 20px; background: rgba(255,255,255,0.2); color: white; text-decoration: none; border-radius: 8px; font-size: 14px; font-weight: 500; transition: all 0.3s; white-space: nowrap; }
+        .back-btn:hover { background: rgba(255,255,255,0.3); }
+        @media (prefers-color-scheme: dark) { .back-btn { background: rgba(255,255,255,0.12); color: #f1f5f9; } .back-btn:hover { background: rgba(255,255,255,0.22); } }
+
+        .toc-fab { position: fixed; right: 20px; bottom: 20px; z-index: 900; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+        .toc-btn {
+            width: 42px; height: 42px; border-radius: 50%; cursor: pointer; background: #ffffff; color: #1a1a2e;
+            border: 1px solid #e2e8f0; box-shadow: 0 2px 10px rgba(0,0,0,0.08); font-size: 15px; line-height: 1;
+            display: flex; align-items: center; justify-content: center; transition: background .15s, border-color .15s;
+        }
+        .toc-btn:hover { background: #f1f5f9; border-color: #2563eb; }
+        .toc-panel {
+            width: 196px; padding: 8px; border-radius: 12px; background: #ffffff; border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08); max-height: 62vh; overflow: auto;
+        }
+        .toc-panel[hidden] { display: none; }
+        .toc-title { font-size: 11px; color: #666; padding: 4px 8px 6px; letter-spacing: .5px; font-weight: 600; }
+        .toc-link { display: block; padding: 7px 10px; border-radius: 8px; color: #1a1a2e; text-decoration: none; font-size: 13px; border-left: 2px solid transparent; }
+        .toc-link:hover { background: #f1f5f9; }
+        .toc-link.active { color: #2563eb; border-left-color: #2563eb; background: #f1f5f9; }
+        .toc-back { margin-bottom: 6px; border-bottom: 1px solid #e2e8f0; border-radius: 8px 8px 0 0; }
+        @media (prefers-color-scheme: dark) {
+            .toc-btn { background: #131c31; color: #f1f5f9; border-color: #1e293b; box-shadow: 0 4px 16px rgba(0,0,0,0.45); }
+            .toc-btn:hover { background: #1e293b; border-color: #60a5fa; }
+            .toc-panel { background: #131c31; border-color: #1e293b; box-shadow: 0 4px 16px rgba(0,0,0,0.45); }
+            .toc-title { color: #94a3b8; }
+            .toc-link { color: #cbd5e1; }
+            .toc-link:hover { background: #1e293b; }
+            .toc-link.active { color: #93c5fd; border-left-color: #60a5fa; background: #1e293b; }
+            .toc-back { border-bottom-color: #1e293b; }
+        }
+        @media (max-width: 640px) { .toc-fab { right: 12px; bottom: 12px; } .toc-panel { width: 176px; } }
+        @media print { .toc-fab { display: none; } }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h1>🎯 1006《战术领域》事件与属性命名</h1>
+            <div class="meta">体感战术射击 · 单人 · 教学关 + 1-1~1-3 / 2-1~2-6 共 10 关 140 波 · 事件共 4 个（全标准复用）</div>
+            <div class="meta" style="margin-top:8px;">📝 项目特有属性 7 个：顶层 start_source / duration；user_info 对象组内 damage_taken / knockdowns / precise_knockdowns / ground_vehicle_destroyed / helicopter_destroyed；其余全部复用标准事件与通用属性</div>
+        </div>
+        <a class="back-btn" href="naming_standards.html">&larr; 返回命名规范</a>
+    </div>
+
+    <!-- ===== Event 1: enter_game ===== -->
+    <div class="event-block" id="sec-enter-game">
+        <div class="event-title">enter_game（进入游戏 / 关卡开始）</div>
+        <div class="event-desc">玩家选定关卡、战斗角色，完成站位准备与遥控器校准并扣扳机开战时上报；通关/失败结算页「下一关」「重试」及暂停菜单「重新开始」走连续挑战时，沿用身份与校准结果，同样以本事件开始新一局</div>
+        <table>
+            <colgroup>
+                <col style="width: 185px"><col style="width: 110px"><col style="width: 80px">
+                <col style="width: auto"><col style="width: 200px"><col style="width: 90px">
+            </colgroup>
+            <thead><tr><th>属性名</th><th>显示名</th><th>类型</th><th>说明</th><th>示例</th><th>来源</th></tr></thead>
+            <tbody>
+                <tr><td><span class="field-name">game_id</span></td><td>游戏ID</td><td><span class="type-tag type-string">文本</span></td><td>产品唯一编号</td><td class="example">1006</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">user_id</span></td><td>人脸角色ID</td><td><span class="type-tag type-list">列表</span></td><td>所有参与角色ID，元素为文本类型<br>游客按位置号上报：位置1=-1（单人游戏）</td><td class="example">["135"]</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">session_id</span></td><td>会话ID</td><td><span class="type-tag type-string">文本</span></td><td>本地生成 UUID v4（可不带横杠）；单局 session_id 保持一致，与对应 end_game / pause_game / continue_game 一致</td><td class="example">853b054e-1f29-4810-91d0-857471542101</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">timestamp</span></td><td>时间戳</td><td><span class="type-tag type-time">时间</span></td><td>事件发生时间（ISO8601，含时区+08:00）</td><td class="example">2026-05-26T09:35:00+08:00</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">game_type</span></td><td>游戏模式</td><td><span class="type-tag type-string">文本</span></td><td>本局游戏模式（数值型文本）：本作无其他模式，默认 0</td><td class="example">0</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr><td><span class="field-name">player_number</span></td><td>游戏人数</td><td><span class="type-tag type-string">文本</span></td><td>参与本局的玩家人数（本产品为单人游戏，固定上报 1）</td><td class="example">1</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr><td><span class="field-name">level_id</span></td><td>关卡ID</td><td><span class="type-tag type-string">文本</span></td><td>具体关卡标识（数值型文本，按解锁顺序）：0=教学关 / 1=1-1 / 2=1-2 / 3=1-3 / 4=2-1 / 5=2-2 / 6=2-3 / 7=2-4 / 8=2-5 / 9=2-6</td><td class="example">4</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr><td><span class="field-name">difficulty</span></td><td>游戏难度</td><td><span class="type-tag type-string">文本</span></td><td>选关卡片标注的关卡难度星级（数值型文本）：1=1★ / 2=2★ / 3=3★ / 4=4★ / 5=5★；其中 1★=教学关/1-1/2-1，2★=1-2/2-2/2-4，3★=1-3/2-3，4★=2-5，5★=2-6；难度星数不影响通关评级</td><td class="example">1</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr><td><span class="field-name">start_source</span></td><td>开局来源</td><td><span class="type-tag type-string">文本</span></td><td>本局进入方式（数值型文本）：1=选关页正常进入 / 2=通关结算「下一关」连续挑战 / 3=结算「重试」连续挑战（含通关后主动重试与失败后重试） / 4=暂停菜单「重新开始」连续挑战；2/3/4 沿用原玩家身份、战斗角色与校准结果</td><td class="example">1</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+                <tr>
+                    <td><span class="field-name">user_info</span></td>
+                    <td>参战角色信息</td>
+                    <td><span class="type-tag type-object">对象组</span></td>
+                    <td>对象数组，每个对象包含 user_id（文本）与 role_id（文本）；一条记录 = 一名参战角色，兼容以后多人；顶层 user_id 列表仍上报本局全部参与角色ID</td>
+                    <td class="example">[{"user_id":135,"role_id":0}]</td>
+                    <td><span class="scope-tag scope-project">项目特有</span></td>
+                </tr>
+                <tr class="sub-field"><td><span class="field-name">user_info.user_id</span></td><td>↳ 人脸角色ID</td><td><span class="type-tag type-string">文本</span></td><td>参战角色的唯一标识（数字型文本）；与顶层 user_id 列表元素一致；游客按位置号上报：位置1=-1</td><td class="example">135</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr class="sub-field"><td><span class="field-name">user_info.role_id</span></td><td>↳ 游戏角色ID</td><td><span class="type-tag type-string">文本</span></td><td>该参战角色选择的战斗角色标识（数值型文本）：0=江寒（首发仅江寒可出战）</td><td class="example">0</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr class="note-row"><td colspan="6">统计口径：开局分布/开局来源看 <code>enter_game.level_id</code> 与 <code>start_source</code>；连续挑战使用率 = start_source 为 2/3/4 的场次 ÷ 总开局场次；通关后去向、主动重试与失败重试由相邻两局 <code>session_id</code> 关联 <code>start_source</code> 与上一局 <code>end_game.result</code> 派生，不新增事件；角色使用分布按 <code>user_info.role_id</code> 逐角色统计。</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ===== Event 2: end_game ===== -->
+    <div class="event-block" id="sec-end-game">
+        <div class="event-title">end_game（关卡结束）</div>
+        <div class="event-desc">关卡达到胜负判定（通关 / 生命耗尽 / 时间耗尽）或以主动退出、暂停重开结束本局时上报；波次进度与整局净时长为整局级字段置于顶层，扣血与战斗汇总为个人相关字段封装在 user_info 对象组内（兼容多人），局内累计、仅胜负结算时随本事件汇总上报</div>
+        <table>
+            <colgroup>
+                <col style="width: 185px"><col style="width: 110px"><col style="width: 80px">
+                <col style="width: auto"><col style="width: 200px"><col style="width: 90px">
+            </colgroup>
+            <thead><tr><th>属性名</th><th>显示名</th><th>类型</th><th>说明</th><th>示例</th><th>来源</th></tr></thead>
+            <tbody>
+                <tr><td><span class="field-name">game_id</span></td><td>游戏ID</td><td><span class="type-tag type-string">文本</span></td><td>产品唯一编号</td><td class="example">1006</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">user_id</span></td><td>人脸角色ID</td><td><span class="type-tag type-list">列表</span></td><td>所有参与角色ID，元素为文本类型<br>游客按位置号上报：位置1=-1（单人游戏）</td><td class="example">["135"]</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">session_id</span></td><td>会话ID</td><td><span class="type-tag type-string">文本</span></td><td>本地生成 UUID v4（可不带横杠）；单局 session_id 保持一致，与对应 enter_game / pause_game / continue_game 一致</td><td class="example">853b054e-1f29-4810-91d0-857471542101</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">timestamp</span></td><td>时间戳</td><td><span class="type-tag type-time">时间</span></td><td>事件发生时间（ISO8601，含时区+08:00）</td><td class="example">2026-05-26T09:41:30+08:00</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">game_type</span></td><td>游戏模式</td><td><span class="type-tag type-string">文本</span></td><td>本局游戏模式（数值型文本）：本作无其他模式，默认 0</td><td class="example">0</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr><td><span class="field-name">player_number</span></td><td>游戏人数</td><td><span class="type-tag type-string">文本</span></td><td>参与本局的玩家人数（本产品为单人游戏，固定上报 1）</td><td class="example">1</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr><td><span class="field-name">level_id</span></td><td>关卡ID</td><td><span class="type-tag type-string">文本</span></td><td>具体关卡标识（数值型文本，与 enter_game 一致）：0=教学关 / 1=1-1 / 2=1-2 / 3=1-3 / 4=2-1 / 5=2-2 / 6=2-3 / 7=2-4 / 8=2-5 / 9=2-6</td><td class="example">4</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr><td><span class="field-name">difficulty</span></td><td>游戏难度</td><td><span class="type-tag type-string">文本</span></td><td>关卡难度星级（数值型文本，与 enter_game 一致）：1=1★ / 2=2★ / 3=3★ / 4=4★ / 5=5★</td><td class="example">1</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr><td><span class="field-name">result</span></td><td>通关结果 / 结束原因</td><td><span class="type-tag type-string">文本</span></td><td>关卡结束原因（数值型文本，本作扩展五分类，统一区分胜负与退出）：1=通关 / 2=生命耗尽 / 3=时间耗尽 / 4=主动退出（返回关卡选择） / 5=暂停重开；4、5 不算失败或通关，不发放通关奖励、不解锁新关</td><td class="example">1</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr><td><span class="field-name">round_count</span></td><td>到达波次</td><td><span class="type-tag type-string">文本</span></td><td>本局到达的最高波次（数值型文本，局内累计，随本事件汇总上报；教学关 1~12，1-1 1~16，1-2 1~12，1-3 1~14，2-1 1~18，2-2 1~12，2-3 1~13，2-4 1~14，2-5 1~14，2-6 1~15）</td><td class="example">14</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr><td><span class="field-name">duration</span></td><td>关卡净时长</td><td><span class="type-tag type-int">数值</span></td><td>关卡净时长（秒，整数）：扣扳机开战至结算，扣除暂停、加载、关前 CG 与首领入场特写；教学关前 4 波不计时，第 5 波限时说明结束后启动 300 秒倒计时；整局级字段，多人时全员共享</td><td class="example">277</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+                <tr>
+                    <td><span class="field-name">user_info</span></td>
+                    <td>参战角色结算信息</td>
+                    <td><span class="type-tag type-object">对象组</span></td>
+                    <td>对象数组，每名参战角色一条，包含 user_id 及该角色的扣血与战斗个人汇总，兼容多人；顶层 user_id 列表仍上报本局全部参与角色ID</td>
+                    <td class="example">[{"user_id":135,"damage_taken":2,"hit_rate":0.583,"shots":96,"score":18620,"star_rating":SSS,"knockdowns":42,"precise_knockdowns":13,"ground_vehicle_destroyed":1,"helicopter_destroyed":0}]</td>
+                    <td><span class="scope-tag scope-project">项目特有</span></td>
+                </tr>
+                <tr class="sub-field"><td><span class="field-name">user_info.user_id</span></td><td>↳ 人脸角色ID</td><td><span class="type-tag type-string">文本</span></td><td>参战角色的唯一标识（数字型文本）；与顶层 user_id 列表元素一致；游客按位置号上报：位置1=-1</td><td class="example">135</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr class="sub-field"><td><span class="field-name">user_info.damage_taken</span></td><td>↳ 累计扣血量</td><td><span class="type-tag type-int">数值</span></td><td>该角色局内累计扣血点数（整数）；初始生命 3 点，每次有效受伤扣 1 点，护盾道具恢复生命不抵减累计扣血；仅胜负结算（result 为 1/2/3）汇总上报，result 为 4/5 报 0；受伤局数由 damage_taken &gt; 0 派生</td><td class="example">2</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+                <tr class="sub-field"><td><span class="field-name">user_info.hit_rate</span></td><td>↳ 命中率</td><td><span class="type-tag type-float">浮点</span></td><td>该角色命中率（0~1）= 命中次数 ÷ 射击次数；开战第一枪不耗弹，不计入射击</td><td class="example">0.583</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr class="sub-field"><td><span class="field-name">user_info.shots</span></td><td>↳ 射击总次数</td><td><span class="type-tag type-int">数值</span></td><td>该角色射击总次数；开战第一枪不耗弹，不计入</td><td class="example">96</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr class="sub-field"><td><span class="field-name">user_info.score</span></td><td>↳ 总得分</td><td><span class="type-tag type-int">数值</span></td><td>该角色通关总分 = 局内累计分（击倒 / 精准击倒 / 击毁载具） + 剩余时间分（向上取整秒数×100） + 剩余生命分（点数×150）；非通关上报 0</td><td class="example">18620</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr class="sub-field"><td><span class="field-name">user_info.star_rating</span></td><td>↳ 成绩评价</td><td><span class="type-tag type-string">文本</span></td><td>该角色通关评级（基准 20,000 分）：SSS≥18,600 / SS 17,600–18,599 / S 16,000–17,599 / A 14,000–15,999 / B 11,400–13,999 / C &lt;11,400；仅通关上报，非通关为空</td><td class="example">SSS</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr class="sub-field"><td><span class="field-name">user_info.knockdowns</span></td><td>↳ 击倒数</td><td><span class="type-tag type-int">数值</span></td><td>该角色击倒总数（次，整数）；含教学靶标、普通敌人、首领、场景反伤击倒与载具乘员连带击倒，每人/每靶标只计 1 次；仅胜负结算汇总上报，result 为 4/5 报 0</td><td class="example">42</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+                <tr class="sub-field"><td><span class="field-name">user_info.precise_knockdowns</span></td><td>↳ 精准击倒数</td><td><span class="type-tag type-int">数值</span></td><td>该角色头部命中并击倒的次数（次，整数）；仅正式关，教学关靶标无头部判定恒为 0；精准击倒占比 = precise_knockdowns ÷ knockdowns；仅胜负结算汇总上报，result 为 4/5 报 0</td><td class="example">13</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+                <tr class="sub-field"><td><span class="field-name">user_info.ground_vehicle_destroyed</span></td><td>↳ 地面车辆摧毁数</td><td><span class="type-tag type-int">数值</span></td><td>该角色限时内完成全部判定圈击毁的地面车辆数（辆，整数）；仅 1-1 / 1-3 / 2-3 / 2-4 / 2-6 适用，其他关恒为 0；机身不计入击倒</td><td class="example">1</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+                <tr class="sub-field"><td><span class="field-name">user_info.helicopter_destroyed</span></td><td>↳ 载人直升机摧毁数</td><td><span class="type-tag type-int">数值</span></td><td>该角色击毁载人直升机机身数（架，整数）；仅 2-1 / 2-6 适用，其他关恒为 0；未落地乘员另计入击倒数，不计入本字段</td><td class="example">0</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+                <tr class="note-row"><td colspan="6">统计口径：通关率/首局通关率/失败退出原因由 <code>result</code> 区分；各波次到达率与失败退出×波次由 <code>round_count</code> 配合 <code>result</code> 统计；平均命中率、得分、评级、击倒、精准击倒、扣血、载具摧毁均按 <code>user_info</code> 逐角色展开统计（单人时一人一条，与整局等价）；平均命中率=命中次数÷射击次数（命中次数可由 <code>user_info.hit_rate × user_info.shots</code> 还原，不额外建字段）；误伤人质核算（D5）待游戏接入确认口径后再补字段。</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ===== Event 3: pause_game ===== -->
+    <div class="event-block" id="sec-pause-game">
+        <div class="event-title">pause_game（暂停游戏）</div>
+        <div class="event-desc">战斗中按返回键进入暂停菜单，或切后台、休眠、切换电视服务、体感/遥控器中断触发自动暂停时上报</div>
+        <table>
+            <colgroup>
+                <col style="width: 185px"><col style="width: 110px"><col style="width: 80px">
+                <col style="width: auto"><col style="width: 200px"><col style="width: 90px">
+            </colgroup>
+            <thead><tr><th>属性名</th><th>显示名</th><th>类型</th><th>说明</th><th>示例</th><th>来源</th></tr></thead>
+            <tbody>
+                <tr><td><span class="field-name">game_id</span></td><td>游戏ID</td><td><span class="type-tag type-string">文本</span></td><td>产品唯一编号</td><td class="example">1006</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">user_id</span></td><td>人脸角色ID</td><td><span class="type-tag type-list">列表</span></td><td>所有参与角色ID，元素为文本类型<br>游客按位置号上报：位置1=-1（单人游戏）</td><td class="example">["135"]</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">session_id</span></td><td>会话ID</td><td><span class="type-tag type-string">文本</span></td><td>本地生成 UUID v4（可不带横杠）；单局 session_id 保持一致，与对应 enter_game / end_game / continue_game 一致</td><td class="example">853b054e-1f29-4810-91d0-857471542101</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">timestamp</span></td><td>时间戳</td><td><span class="type-tag type-time">时间</span></td><td>事件发生时间（ISO8601，含时区+08:00）</td><td class="example">2026-05-26T09:37:10+08:00</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">game_type</span></td><td>游戏模式</td><td><span class="type-tag type-string">文本</span></td><td>本局游戏模式（数值型文本）：本作无其他模式，默认 0</td><td class="example">0</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr><td><span class="field-name">player_number</span></td><td>游戏人数</td><td><span class="type-tag type-string">文本</span></td><td>参与本局的玩家人数（本产品为单人游戏，固定上报 1）</td><td class="example">1</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ===== Event 4: continue_game ===== -->
+    <div class="event-block" id="sec-continue-game">
+        <div class="event-title">continue_game（回到游戏）</div>
+        <div class="event-desc">中断解除后玩家在暂停菜单选择「继续游戏」或再次按返回键恢复战斗时上报；保留当前波次、敌人状态、生命、弹量、累计得分与剩余时间</div>
+        <table>
+            <colgroup>
+                <col style="width: 185px"><col style="width: 110px"><col style="width: 80px">
+                <col style="width: auto"><col style="width: 200px"><col style="width: 90px">
+            </colgroup>
+            <thead><tr><th>属性名</th><th>显示名</th><th>类型</th><th>说明</th><th>示例</th><th>来源</th></tr></thead>
+            <tbody>
+                <tr><td><span class="field-name">game_id</span></td><td>游戏ID</td><td><span class="type-tag type-string">文本</span></td><td>产品唯一编号</td><td class="example">1006</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">user_id</span></td><td>人脸角色ID</td><td><span class="type-tag type-list">列表</span></td><td>所有参与角色ID，元素为文本类型<br>游客按位置号上报：位置1=-1（单人游戏）</td><td class="example">["135"]</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">session_id</span></td><td>会话ID</td><td><span class="type-tag type-string">文本</span></td><td>本地生成 UUID v4（可不带横杠）；单局 session_id 保持一致，与对应 enter_game / end_game / pause_game 一致</td><td class="example">853b054e-1f29-4810-91d0-857471542101</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">timestamp</span></td><td>时间戳</td><td><span class="type-tag type-time">时间</span></td><td>事件发生时间（ISO8601，含时区+08:00）</td><td class="example">2026-05-26T09:37:25+08:00</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">game_type</span></td><td>游戏模式</td><td><span class="type-tag type-string">文本</span></td><td>本局游戏模式（数值型文本）：本作无其他模式，默认 0</td><td class="example">0</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr><td><span class="field-name">player_number</span></td><td>游戏人数</td><td><span class="type-tag type-string">文本</span></td><td>参与本局的玩家人数（本产品为单人游戏，固定上报 1）</td><td class="example">1</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="footer" style="text-align:center;color:#888;font-size:12px;padding:10px 0 24px;">1006《战术领域》事件与属性命名 | 基准：naming_standards.html | 本地 Git 仓库管理</div>
+</div>
+
+<div class="toc-fab" id="tocFab">
+    <div class="toc-panel" id="tocPanel">
+        <div class="toc-title">页面目录</div>
+        <a class="toc-link toc-back" href="naming_standards.html">&larr; 返回命名规范</a>
+        <a class="toc-link" href="#sec-enter-game">enter_game 进入关卡</a>
+        <a class="toc-link" href="#sec-end-game">end_game 关卡结束</a>
+        <a class="toc-link" href="#sec-pause-game">pause_game 暂停游戏</a>
+        <a class="toc-link" href="#sec-continue-game">continue_game 回到游戏</a>
+    </div>
+    <button class="toc-btn" id="tocToggle" title="目录" aria-label="目录">&#9776;</button>
+    <button class="toc-btn" id="tocTop" title="回到顶部" aria-label="回到顶部">&uarr;</button>
+</div>
+
+<script>
+(function () {
+    var panel = document.getElementById('tocPanel');
+    var toggle = document.getElementById('tocToggle');
+    var topBtn = document.getElementById('tocTop');
+    if (!panel || !toggle) { return; }
+    var links = Array.prototype.slice.call(panel.querySelectorAll('.toc-link'));
+    var KEY = 'naming1006_toc_open';
+    panel.hidden = localStorage.getItem(KEY) !== '1';
+    toggle.addEventListener('click', function () {
+        panel.hidden = !panel.hidden;
+        localStorage.setItem(KEY, panel.hidden ? '0' : '1');
+    });
+    if (topBtn) { topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); }); }
+    links.forEach(function (a) {
+        a.addEventListener('click', function () {
+            links.forEach(function (x) { x.classList.remove('active'); });
+            if (a.getAttribute('href') && a.getAttribute('href').charAt(0) === '#') { a.classList.add('active'); }
+        });
+    });
+})();
+</script>
+</body>
+</html>
