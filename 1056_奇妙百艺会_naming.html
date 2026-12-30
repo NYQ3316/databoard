@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1056《奇妙百艺会》事件与属性命名</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: #f5f7fa;
+            padding: 30px 20px;
+            line-height: 1.5;
+        }
+        .container { max-width: 1000px; margin: 0 auto; }
+        .header {
+            background: linear-gradient(135deg, #991b1b 0%, #b45309 100%);
+            border-radius: 12px; padding: 24px 28px; margin-bottom: 24px;
+            box-shadow: 0 4px 16px rgba(153,27,27,0.25);
+            display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+        }
+        .header h1 { font-size: 22px; color: #fff; margin-bottom: 6px; }
+        .header .meta { font-size: 13px; color: rgba(255,255,255,0.9); }
+        .event-block {
+            background: #fff; border-radius: 12px; padding: 24px 28px;
+            margin-bottom: 20px; box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+        .event-title {
+            font-size: 16px; font-weight: 600; color: #1a1a2e;
+            margin-bottom: 14px; padding-bottom: 10px;
+            border-bottom: 2px solid #b45309; display: inline-block;
+        }
+        .event-desc {
+            font-size: 13px; color: #666; margin-bottom: 14px;
+            background: #fffbeb; padding: 10px 14px; border-radius: 8px;
+            border-left: 3px solid #d97706;
+        }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
+        colgroup col:first-child { width: 245px; }
+        colgroup col:nth-child(2) { width: 120px; }
+        colgroup col:nth-child(3) { width: 80px; }
+        colgroup col:nth-child(4) { width: auto; }
+        colgroup col:nth-child(5) { width: 200px; }
+        colgroup col:nth-child(6) { width: 100px; }
+        th {
+            text-align: left; padding: 10px 12px; font-weight: 600; color: #666;
+            border-bottom: 2px solid #e8e8e8; background: #fafafa;
+        }
+        td { padding: 10px 12px; border-bottom: 1px solid #f0f0f0; vertical-align: top; }
+        tr:hover { background: #fafafa; }
+        .field-name {
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', monospace;
+            font-size: 12px; color: #0c4a6e; background: #e0f2fe;
+            padding: 2px 8px; border-radius: 4px; font-weight: 500;
+            word-break: break-all;
+        }
+        .type-tag {
+            display: inline-block; padding: 2px 10px; border-radius: 4px;
+            font-size: 12px; font-weight: 500; white-space: nowrap;
+        }
+        .type-string { background: #e6f7ff; color: #096dd9; }
+        .type-int { background: #f6ffed; color: #389e0d; }
+        .type-float { background: #fff2f0; color: #cf1322; }
+        .type-time { background: #f9f0ff; color: #531dab; }
+        .type-list { background: #fff7e6; color: #d46b08; }
+        .type-object { background: #fef9c3; color: #854d0e; }
+        .note-row td {
+            text-align: left;
+            background: #fffbeb;
+            color: #92400e;
+            font-size: 12px;
+            padding: 8px 12px;
+        }
+        .note-row td code {
+            background: #fde68a;
+            padding: 1px 5px;
+            border-radius: 3px;
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', monospace;
+        }
+        .scope-tag {
+            display: inline-block; padding: 2px 10px; border-radius: 4px;
+            font-size: 12px; font-weight: 500; white-space: nowrap;
+        }
+        .scope-required { background: #fff1f0; color: #cf1322; }
+        .scope-common { background: #e6f7ff; color: #096dd9; }
+        .scope-project { background: #f6ffed; color: #389e0d; }
+        .example { font-family: 'SF Mono', Monaco, 'Cascadia Code', monospace; font-size: 12px; color: #595959; word-break: break-all; }
+        .sub-field td:first-child { padding-left: 28px; }
+        .sub-field .field-name { background: #f0fdf4; color: #166534; }
+
+        /* ======== 深色主题：深蓝夜空 navy ======== */
+        html { color-scheme: light dark; }
+        @media (prefers-color-scheme: dark) {
+            body { background: #0b1220; color: #cbd5e1; }
+            .container { color: #cbd5e1; }
+            .header { background: linear-gradient(135deg, #7f1d1d 0%, #78350f 100%); box-shadow: 0 4px 16px rgba(0,0,0,0.45); }
+            .header h1, .header .meta, .header div, .header span { color: #f1f5f9; }
+            .event-block { background: #131c31; box-shadow: 0 2px 12px rgba(0,0,0,0.45); }
+            .event-title { color: #f1f5f9; border-bottom-color: #334155; }
+            .event-desc { background: #0f172a; color: #94a3b8; border-left-color: #334155; }
+            th { color: #94a3b8; background: #0f172a; border-bottom-color: #1e293b; }
+            td { border-bottom-color: #1e293b; }
+            tr:hover, tr:hover td { background: #1e293b; }
+            .field-name { color: #93c5fd; background: transparent; }
+            .sub-field .field-name { color: #86efac; background: rgba(74,222,128,0.12); }
+            .example { color: #94a3b8; }
+            .type-tag.type-string { background: rgba(56,189,248,0.15); color: #7dd3fc; }
+            .type-tag.type-int { background: rgba(250,204,21,0.15); color: #fcd34d; }
+            .type-tag.type-float { background: rgba(167,139,250,0.15); color: #c4b5fd; }
+            .type-tag.type-time { background: rgba(251,113,133,0.15); color: #fda4af; }
+            .type-tag.type-list { background: rgba(251,146,60,0.15); color: #fdba74; }
+            .type-tag.type-object { background: rgba(244,114,182,0.15); color: #f9a8d4; }
+            .scope-tag.scope-common { background: rgba(74,222,128,0.15); color: #86efac; }
+            .scope-tag.scope-project { background: rgba(250,204,21,0.15); color: #fcd34d; }
+            .scope-tag.scope-required { background: rgba(248,113,113,0.15); color: #fca5a5; }
+            .note-row, .note-row td { background: #1e293b; color: #fcd34d; }
+            .note-row td code { background: #334155; color: #fde68a; }
+        }
+
+        /* ======== 悬浮目录 ======== */
+        html { scroll-behavior: smooth; }
+        .event-block { scroll-margin-top: 16px; }
+        .toc-fab {
+            position: fixed; right: 20px; bottom: 20px; z-index: 900;
+            display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
+        }
+        .toc-btn {
+            width: 42px; height: 42px; border-radius: 50%; cursor: pointer;
+            background: #ffffff; color: #1a1a2e;
+            border: 1px solid #e2e8f0; box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            font-size: 15px; line-height: 1;
+            display: flex; align-items: center; justify-content: center;
+            transition: background .15s, border-color .15s;
+        }
+        .toc-btn:hover { background: #f1f5f9; border-color: #d97706; }
+        .toc-panel {
+            width: 210px; padding: 8px; border-radius: 12px;
+            background: #ffffff; border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08); max-height: 70vh; overflow: auto;
+        }
+        .toc-panel[hidden] { display: none; }
+        .toc-title { font-size: 11px; color: #666; padding: 4px 8px 6px; letter-spacing: .5px; font-weight: 600; }
+        .toc-link {
+            display: block; padding: 7px 10px; border-radius: 8px;
+            color: #1a1a2e; text-decoration: none; font-size: 13px;
+            border-left: 2px solid transparent;
+        }
+        .toc-link:hover { background: #f1f5f9; }
+        .toc-link.active { color: #b45309; border-left-color: #d97706; background: #f1f5f9; }
+        .toc-back { margin-bottom: 6px; border-bottom: 1px solid #e2e8f0; border-radius: 8px 8px 0 0; }
+        @media (prefers-color-scheme: dark) {
+            .toc-btn { background: #131c31; color: #f1f5f9; border-color: #1e293b; box-shadow: 0 4px 16px rgba(0,0,0,0.45); }
+            .toc-btn:hover { background: #1e293b; border-color: #fbbf24; }
+            .toc-panel { background: #131c31; border-color: #1e293b; box-shadow: 0 4px 16px rgba(0,0,0,0.45); }
+            .toc-title { color: #94a3b8; }
+            .toc-link { color: #cbd5e1; }
+            .toc-link:hover { background: #1e293b; }
+            .toc-link.active { color: #fcd34d; border-left-color: #fbbf24; background: #1e293b; }
+            .toc-back { border-bottom-color: #1e293b; }
+        }
+        @media (max-width: 640px) { .toc-fab { right: 12px; bottom: 12px; } .toc-panel { width: 168px; } }
+        @media print { .toc-fab { display: none; } }
+
+        .back-btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 20px; background: rgba(255,255,255,0.2); color: white; text-decoration: none; border-radius: 8px; font-size: 14px; font-weight: 500; transition: all 0.3s; white-space: nowrap; }
+        .back-btn:hover { background: rgba(255,255,255,0.3); }
+        @media (prefers-color-scheme: dark) {
+            .back-btn { background: rgba(255,255,255,0.12); color: #f1f5f9; }
+            .back-btn:hover { background: rgba(255,255,255,0.22); }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h1>🎪 1056《奇妙百艺会》事件与属性命名</h1>
+            <div class="meta">民俗互动合集 · 1~4 人同屏 · 7 项玩法 · 自由探索型 · Alpha 0.0.30 · 事件共 6 个（全标准复用，0 新建事件）· 标准外新属性仅 2 个</div>
+        </div>
+        <a class="back-btn" href="naming_standards.html">&larr; 返回命名规范</a>
+    </div>
+
+    <!-- ===== Event 1: enter_game ===== -->
+    <div class="event-block" id="sec-enter-game">
+        <div class="event-title">enter_game（进入游戏）</div>
+        <div class="event-desc">应用启动后玩家正式进入大厅时触发一次，开启一个 session_id</div>
+        <table>
+            <colgroup><col style="width:245px"><col style="width:120px"><col style="width:80px"><col style="width:auto"><col style="width:200px"><col style="width:100px"></colgroup>
+            <thead><tr><th>属性名</th><th>属性显示名</th><th>类型</th><th>说明</th><th>示例</th><th>来源</th></tr></thead>
+            <tbody>
+                <tr><td><span class="field-name">game_id</span></td><td>游戏ID</td><td><span class="type-tag type-string">文本</span></td><td>产品唯一编号</td><td class="example">1056</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">user_id</span></td><td>人脸角色ID</td><td><span class="type-tag type-list">列表</span></td><td>本局全部参与玩家的人脸角色ID，元素为文本类型；1~4 个<br>游客按位置号上报：<br>位置1=-1<br>位置2=-2<br>位置3=-3<br>位置4=-4</td><td class="example">["135", "136"]</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">session_id</span></td><td>会话ID</td><td><span class="type-tag type-string">文本</span></td><td>本地生成 UUID v4（可不带横杠）；单局session_id保持一致</td><td class="example">853b054e-1f29-4810-91d0-857471542101</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">timestamp</span></td><td>时间戳</td><td><span class="type-tag type-time">时间</span></td><td>事件发生时间（ISO8601，含时区+08:00）</td><td class="example">2026-05-26T09:35:00+08:00</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">game_type</span></td><td>游戏模式</td><td><span class="type-tag type-string">文本</span></td><td>进入游戏时的模式（数值型文本，大厅时为 0）：<br>1=空竹<br>2=油纸伞<br>3=鱼灯<br>4=宫灯<br>5=傩面具<br>6=织布机<br>7=风筝</td><td class="example">0</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr><td><span class="field-name">player_number</span></td><td>游戏人数</td><td><span class="type-tag type-string">文本</span></td><td>本次启动同屏真人玩家人数（数值型文本）：1~4；一人就绪即可开局</td><td class="example">2</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ===== Event 2: mini_game_start ===== -->
+    <div class="event-block" id="sec-mini-game-start">
+        <div class="event-title">mini_game_start（玩法开始）</div>
+        <div class="event-desc">玩家通过遥控器选中节目并进入该玩法时触发（确认键立即进入或停留 1 秒自动进入）；重复选中当前项不重开、不触发；切换节目时先结束旧场次</div>
+        <table>
+            <colgroup><col style="width:245px"><col style="width:120px"><col style="width:80px"><col style="width:auto"><col style="width:200px"><col style="width:100px"></colgroup>
+            <thead><tr><th>属性名</th><th>属性显示名</th><th>类型</th><th>说明</th><th>示例</th><th>来源</th></tr></thead>
+            <tbody>
+                <tr><td><span class="field-name">game_id</span></td><td>游戏ID</td><td><span class="type-tag type-string">文本</span></td><td>产品唯一编号</td><td class="example">1056</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">user_id</span></td><td>人脸角色ID</td><td><span class="type-tag type-list">列表</span></td><td>本局全部参与玩家的人脸角色ID，元素为文本类型；1~4 个<br>游客按位置号上报：<br>位置1=-1<br>位置2=-2<br>位置3=-3<br>位置4=-4</td><td class="example">["135", "136"]</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">session_id</span></td><td>会话ID</td><td><span class="type-tag type-string">文本</span></td><td>本地生成 UUID v4（可不带横杠）；单局session_id保持一致</td><td class="example">853b054e-1f29-4810-91d0-857471542101</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">timestamp</span></td><td>时间戳</td><td><span class="type-tag type-time">时间</span></td><td>事件发生时间（ISO8601，含时区+08:00）</td><td class="example">2026-05-26T09:35:12+08:00</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">game_type</span></td><td>游戏模式</td><td><span class="type-tag type-string">文本</span></td><td>进入的玩法（数值型文本）：<br>1=空竹<br>2=油纸伞<br>3=鱼灯<br>4=宫灯<br>5=傩面具<br>6=织布机<br>7=风筝</td><td class="example">1</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr><td><span class="field-name">player_number</span></td><td>游戏人数</td><td><span class="type-tag type-string">文本</span></td><td>本玩法场次同屏真人玩家人数（数值型文本）：1~4</td><td class="example">2</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ===== Event 3: mini_game_end ===== -->
+    <div class="event-block" id="sec-mini-game-end">
+        <div class="event-title">mini_game_end（玩法结束）</div>
+        <div class="event-desc">切换节目结束旧场次，或从大厅返回退出应用结束当前场次时触发一次；与对应的 mini_game_start 使用同一 session_id</div>
+        <table>
+            <colgroup><col style="width:245px"><col style="width:120px"><col style="width:80px"><col style="width:auto"><col style="width:200px"><col style="width:100px"></colgroup>
+            <thead><tr><th>属性名</th><th>属性显示名</th><th>类型</th><th>说明</th><th>示例</th><th>来源</th></tr></thead>
+            <tbody>
+                <tr><td><span class="field-name">game_id</span></td><td>游戏ID</td><td><span class="type-tag type-string">文本</span></td><td>产品唯一编号</td><td class="example">1056</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">user_id</span></td><td>人脸角色ID</td><td><span class="type-tag type-list">列表</span></td><td>本局全部参与玩家的人脸角色ID，元素为文本类型；1~4 个<br>游客按位置号上报：<br>位置1=-1<br>位置2=-2<br>位置3=-3<br>位置4=-4</td><td class="example">["135", "136"]</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">session_id</span></td><td>会话ID</td><td><span class="type-tag type-string">文本</span></td><td>本地生成 UUID v4（可不带横杠）；与对应 mini_game_start 一致</td><td class="example">853b054e-1f29-4810-91d0-857471542101</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">timestamp</span></td><td>时间戳</td><td><span class="type-tag type-time">时间</span></td><td>事件发生时间（ISO8601，含时区+08:00）</td><td class="example">2026-05-26T09:38:40+08:00</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">game_type</span></td><td>游戏模式</td><td><span class="type-tag type-string">文本</span></td><td>结束的玩法（数值型文本）：<br>1=空竹<br>2=油纸伞<br>3=鱼灯<br>4=宫灯<br>5=傩面具<br>6=织布机<br>7=风筝</td><td class="example">1</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr><td><span class="field-name">player_number</span></td><td>游戏人数</td><td><span class="type-tag type-string">文本</span></td><td>本玩法场次同屏真人玩家人数（数值型文本）：1~4</td><td class="example">2</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr class="note-row">
+                    <td colspan="6">
+                        <strong>👤 个人明细对象组：</strong>封装在 <code>user_info</code> 对象数组中，每个对象必带 <code>user_id</code><br>· 记录粒度：一条记录 = 一名玩家对某物品的一项动作（<code>item_id</code> / <code>item_name</code> / <code>action_type</code> / <code>count</code>），<code>count</code> 为该组合在本场的触发次数<br>· 编号独立：<code>item_id</code> 只编物品，<code>action_type</code> 用全项目统一动作编号<br>· 多条拆分：同一玩家多个 <code>item_id</code> 或同一物品多个动作拆成多条记录、共用同一 <code>user_id</code><br>· 仅报本场实际触发的项<br>· 连击：仅空竹（game_type=1）附带 <code>combo_max</code>，每人取最高值只报一次，附在该玩家首条记录
+                    </td>
+                </tr>
+                <tr>
+                    <td><span class="field-name">user_info</span></td>
+                    <td>玩家数据对象组</td>
+                    <td><span class="type-tag type-object">对象组</span></td>
+                    <td>对象数组，逐条上报每名玩家对某物品某项动作的触发次数</td>
+                    <td class="example">[{"user_id":135,"item_id":1001,"item_name":空竹本体,"action_type":2,"count":18,"combo_max":18},{"user_id":135,"item_id":1001,"item_name":空竹本体,"action_type":3,"count":2},{"user_id":136,"item_id":1001,"item_name":空竹本体,"action_type":2,"count":12}]</td>
+                    <td><span class="scope-tag scope-common">通用</span></td>
+                </tr>
+                <tr class="sub-field"><td><span class="field-name">user_info.user_id</span></td><td>↳ 人脸角色ID</td><td><span class="type-tag type-string">文本</span></td><td>该条明细所属玩家的人脸角色ID，与事件顶层 user_id 列表一一对应；游客按位置号上报：<br>位置1=-1<br>位置2=-2<br>位置3=-3<br>位置4=-4</td><td class="example">135</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr class="sub-field"><td><span class="field-name">user_info.item_id</span></td><td>↳ 物品编号</td><td><span class="type-tag type-string">文本</span></td><td>四位「玩法段+序号」数值型文本：<br>1001=空竹本体<br>21xx=伞面01~15<br>31xx=鱼灯01~15<br>41xx=谜题01~16<br>42xx=宫灯01~15<br>51xx=面具01~12<br>61xx=四组双幅8幅<br>71xx=风筝01~15<br>72xx=五句祝福01~05</td><td class="example">2101</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr class="sub-field"><td><span class="field-name">user_info.item_name</span></td><td>↳ 物品名称</td><td><span class="type-tag type-string">文本</span></td><td>与 item_id 对应的可读名称，如「伞面01」「面具01 祝融」</td><td class="example">伞面01</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+                <tr class="sub-field"><td><span class="field-name">user_info.action_type</span></td><td>↳ 动作编号</td><td><span class="type-tag type-string">文本</span></td><td>全项目统一动作编号（数值型文本）：<br>1=起抛<br>2=接回<br>3=漏接<br>4=连击分段<br>5=转速档60<br>6=转速档90<br>7=转速档108<br>8=取伞<br>9=撑开<br>10=遮雨<br>11=展示<br>12=放下<br>13=转伞<br>14=放生<br>15=逗鱼受惊<br>16=跃水退场<br>17=游法<br>18=出题<br>19=揭底<br>20=挂串使用<br>21=张嘴喷射<br>22=左手附着<br>23=右手附着<br>24=捂脸换面<br>25=划脸换面<br>26=佩戴<br>27=个人下压<br>28=全场双幅完成<br>29=放飞<br>30=单字化字<br>31=整句集齐<br>32=龙延后</td><td class="example">2</td><td><span class="scope-tag scope-project">项目特有</span></td></tr>
+                <tr class="sub-field"><td><span class="field-name">user_info.count</span></td><td>↳ 触发次数</td><td><span class="type-tag type-int">数值</span></td><td>该玩家在本场玩法内该 item_id + action_type 组合的实际触发次数</td><td class="example">3</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr class="sub-field"><td><span class="field-name">user_info.combo_max</span></td><td>↳ 最高连击数</td><td><span class="type-tag type-int">数值</span></td><td>仅空竹（game_type=1）上报：该玩家本场最高连续接回次数（个人计数板上限 99）</td><td class="example">18</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ===== Event 4: pause_game ===== -->
+    <div class="event-block" id="sec-pause-game">
+        <div class="event-title">pause_game（暂停游戏）</div>
+        <div class="event-desc">应用退到后台、失去焦点或平台未处于游玩状态时触发；暂停期间冻结玩法与有效时长，用于时长口径扣除</div>
+        <table>
+            <colgroup><col style="width:245px"><col style="width:120px"><col style="width:80px"><col style="width:auto"><col style="width:200px"><col style="width:100px"></colgroup>
+            <thead><tr><th>属性名</th><th>属性显示名</th><th>类型</th><th>说明</th><th>示例</th><th>来源</th></tr></thead>
+            <tbody>
+                <tr><td><span class="field-name">game_id</span></td><td>游戏ID</td><td><span class="type-tag type-string">文本</span></td><td>产品唯一编号</td><td class="example">1056</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">user_id</span></td><td>人脸角色ID</td><td><span class="type-tag type-list">列表</span></td><td>本局全部参与玩家的人脸角色ID，元素为文本类型；1~4 个<br>游客按位置号上报：<br>位置1=-1<br>位置2=-2<br>位置3=-3<br>位置4=-4</td><td class="example">["135", "136"]</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">session_id</span></td><td>会话ID</td><td><span class="type-tag type-string">文本</span></td><td>本地生成 UUID v4（可不带横杠）；单局session_id保持一致</td><td class="example">853b054e-1f29-4810-91d0-857471542101</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">timestamp</span></td><td>时间戳</td><td><span class="type-tag type-time">时间</span></td><td>事件发生时间（ISO8601，含时区+08:00）</td><td class="example">2026-05-26T09:36:00+08:00</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">game_type</span></td><td>游戏模式</td><td><span class="type-tag type-string">文本</span></td><td>暂停时所在玩法（数值型文本，大厅时为 0）：<br>1=空竹<br>2=油纸伞<br>3=鱼灯<br>4=宫灯<br>5=傩面具<br>6=织布机<br>7=风筝</td><td class="example">1</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr><td><span class="field-name">player_number</span></td><td>游戏人数</td><td><span class="type-tag type-string">文本</span></td><td>本局同屏真人玩家人数（数值型文本）：1~4</td><td class="example">2</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ===== Event 5: continue_game ===== -->
+    <div class="event-block" id="sec-continue-game">
+        <div class="event-title">continue_game（回到游戏）</div>
+        <div class="event-desc">回到前台且平台重新进入游玩状态、玩法恢复时触发；与 pause_game 成对上报</div>
+        <table>
+            <colgroup><col style="width:245px"><col style="width:120px"><col style="width:80px"><col style="width:auto"><col style="width:200px"><col style="width:100px"></colgroup>
+            <thead><tr><th>属性名</th><th>属性显示名</th><th>类型</th><th>说明</th><th>示例</th><th>来源</th></tr></thead>
+            <tbody>
+                <tr><td><span class="field-name">game_id</span></td><td>游戏ID</td><td><span class="type-tag type-string">文本</span></td><td>产品唯一编号</td><td class="example">1056</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">user_id</span></td><td>人脸角色ID</td><td><span class="type-tag type-list">列表</span></td><td>本局全部参与玩家的人脸角色ID，元素为文本类型；1~4 个<br>游客按位置号上报：<br>位置1=-1<br>位置2=-2<br>位置3=-3<br>位置4=-4</td><td class="example">["135", "136"]</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">session_id</span></td><td>会话ID</td><td><span class="type-tag type-string">文本</span></td><td>本地生成 UUID v4（可不带横杠）；单局session_id保持一致</td><td class="example">853b054e-1f29-4810-91d0-857471542101</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">timestamp</span></td><td>时间戳</td><td><span class="type-tag type-time">时间</span></td><td>事件发生时间（ISO8601，含时区+08:00）</td><td class="example">2026-05-26T09:36:18+08:00</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">game_type</span></td><td>游戏模式</td><td><span class="type-tag type-string">文本</span></td><td>恢复时所在玩法（数值型文本，大厅时为 0）：<br>1=空竹<br>2=油纸伞<br>3=鱼灯<br>4=宫灯<br>5=傩面具<br>6=织布机<br>7=风筝</td><td class="example">1</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr><td><span class="field-name">player_number</span></td><td>游戏人数</td><td><span class="type-tag type-string">文本</span></td><td>本局同屏真人玩家人数（数值型文本）：1~4</td><td class="example">2</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ===== Event 6: end_game ===== -->
+    <div class="event-block" id="sec-end-game">
+        <div class="event-title">end_game（退出游戏）</div>
+        <div class="event-desc">大厅收到返回指令、向系统发出退出应用请求时触发一次，结束本次启动；自由探索型无统一胜负/结算页，不上报 result</div>
+        <table>
+            <colgroup><col style="width:245px"><col style="width:120px"><col style="width:80px"><col style="width:auto"><col style="width:200px"><col style="width:100px"></colgroup>
+            <thead><tr><th>属性名</th><th>属性显示名</th><th>类型</th><th>说明</th><th>示例</th><th>来源</th></tr></thead>
+            <tbody>
+                <tr><td><span class="field-name">game_id</span></td><td>游戏ID</td><td><span class="type-tag type-string">文本</span></td><td>产品唯一编号</td><td class="example">1056</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">user_id</span></td><td>人脸角色ID</td><td><span class="type-tag type-list">列表</span></td><td>本局全部参与玩家的人脸角色ID，元素为文本类型；1~4 个<br>游客按位置号上报：<br>位置1=-1<br>位置2=-2<br>位置3=-3<br>位置4=-4</td><td class="example">["135", "136"]</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">session_id</span></td><td>会话ID</td><td><span class="type-tag type-string">文本</span></td><td>本地生成 UUID v4（可不带横杠）；与 enter_game 一致</td><td class="example">853b054e-1f29-4810-91d0-857471542101</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">timestamp</span></td><td>时间戳</td><td><span class="type-tag type-time">时间</span></td><td>事件发生时间（ISO8601，含时区+08:00）</td><td class="example">2026-05-26T09:49:20+08:00</td><td><span class="scope-tag scope-required">必含</span></td></tr>
+                <tr><td><span class="field-name">game_type</span></td><td>游戏模式</td><td><span class="type-tag type-string">文本</span></td><td>退出时所在模式（数值型文本，大厅时为 0）：<br>1=空竹<br>2=油纸伞<br>3=鱼灯<br>4=宫灯<br>5=傩面具<br>6=织布机<br>7=风筝</td><td class="example">0</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+                <tr><td><span class="field-name">player_number</span></td><td>游戏人数</td><td><span class="type-tag type-string">文本</span></td><td>本次启动同屏真人玩家人数（数值型文本）：1~4</td><td class="example">2</td><td><span class="scope-tag scope-common">通用</span></td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+    <!-- ======== 悬浮目录 ======== -->
+    <div class="toc-fab" id="tocFab">
+        <div class="toc-panel" id="tocPanel">
+            <div class="toc-title">页面目录</div>
+            <a class="toc-link toc-back" href="naming_standards.html">← 返回命名规范</a>
+            <a class="toc-link" href="#sec-enter-game">enter_game</a>
+            <a class="toc-link" href="#sec-mini-game-start">mini_game_start</a>
+            <a class="toc-link" href="#sec-mini-game-end">mini_game_end</a>
+            <a class="toc-link" href="#sec-pause-game">pause_game</a>
+            <a class="toc-link" href="#sec-continue-game">continue_game</a>
+            <a class="toc-link" href="#sec-end-game">end_game</a>
+        </div>
+        <button class="toc-btn" id="tocBtn" title="页面目录">☰</button>
+    </div>
+
+<script>
+(function () {
+    const btn = document.getElementById('tocBtn'), panel = document.getElementById('tocPanel');
+    if (!btn || !panel) { return; }
+    btn.addEventListener('click', function () { panel.hidden = !panel.hidden; });
+    document.querySelectorAll('.toc-link').forEach(function (a) {
+        a.addEventListener('click', function () { panel.hidden = true; });
+    });
+    if ('IntersectionObserver' in window) {
+        const links = Array.prototype.slice.call(document.querySelectorAll('.toc-link[href^="#sec-"]'));
+        const obs = new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) {
+                if (en.isIntersecting) {
+                    links.forEach(function (l) { l.classList.toggle('active', l.getAttribute('href') === '#' + en.target.id); });
+                }
+            });
+        }, { rootMargin: '-10% 0px -75% 0px' });
+        document.querySelectorAll('.event-block[id]').forEach(function (s) { obs.observe(s); });
+    }
+})();
+</script>
+</body>
+</html>
