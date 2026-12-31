@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>年级答题秀 · v2.226 · 数据统计看板</title>
+    <script src="chart.umd.min.js"></script>
+    <style>
+        :root {
+            --bg: #f4f7fb;
+            --surface: #ffffff;
+            --surface-2: #f8fafc;
+            --border: #e2e8f0;
+            --border-strong: #cbd5e1;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --brand-a: #0369a1;
+            --brand-b: #0891b2;
+            --brand-ink: #0369a1;
+            --brand-soft: rgba(3, 105, 161, 0.07);
+            --brand-soft-2: rgba(8, 145, 178, 0.04);
+            --brand-shadow: rgba(3, 105, 161, 0.22);
+            --tick: #475569;
+            --grid: rgba(15, 23, 42, 0.07);
+            --pending-bg: rgba(217, 119, 6, 0.10);
+            --pending-ink: #a16207;
+            --static-bg: rgba(3, 105, 161, 0.10);
+            --static-ink: #0369a1;
+            --cid-bg: rgba(100, 116, 139, 0.10);
+            --cid-ink: #475569;
+            --shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #0b1220;
+                --surface: #131c31;
+                --surface-2: #0f172a;
+                --border: #1e293b;
+                --border-strong: #334155;
+                --text: #f1f5f9;
+                --text-muted: #cbd5e1;
+                --brand-a: #0c4a6e;
+                --brand-b: #155e75;
+                --brand-ink: #7dd3fc;
+                --brand-soft: rgba(12, 74, 110, 0.22);
+                --brand-soft-2: rgba(21, 94, 117, 0.14);
+                --brand-shadow: rgba(2, 132, 199, 0.28);
+                --tick: #cbd5e1;
+                --grid: rgba(203, 213, 225, 0.10);
+                --pending-bg: rgba(251, 191, 36, 0.12);
+                --pending-ink: #fcd34d;
+                --static-bg: rgba(56, 189, 248, 0.12);
+                --static-ink: #7dd3fc;
+                --cid-bg: rgba(203, 213, 225, 0.12);
+                --cid-ink: #cbd5e1;
+                --shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+            }
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: var(--bg); color: var(--text); min-height: 100vh; padding: 20px;
+            line-height: 1.5; transition: background .2s, color .2s;
+        }
+        .container { max-width: 1500px; margin: 0 auto; }
+        .header {
+            background: linear-gradient(135deg, var(--brand-soft), var(--brand-soft-2));
+            border: 1px solid var(--border); border-radius: 16px; padding: 24px 30px;
+            margin-bottom: 22px; box-shadow: var(--shadow);
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
+        }
+        .header h1 { font-size: 26px; color: var(--brand-ink); margin-bottom: 6px; font-weight: 700; letter-spacing: .2px; }
+        .header .subtitle { color: var(--text-muted); font-size: 13px; line-height: 1.7; }
+        .header .disclaimer { color: var(--text-muted); font-size: 12px; margin-top: 4px; }
+        .back-btn {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 10px 20px; background: linear-gradient(135deg, var(--brand-a), var(--brand-b));
+            color: #fff; text-decoration: none; border-radius: 10px;
+            font-size: 14px; font-weight: 600; transition: all .25s; white-space: nowrap;
+            border: 1px solid transparent;
+        }
+        .back-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px var(--brand-shadow); }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+        .stat-card {
+            background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+            padding: 20px 22px; box-shadow: var(--shadow); position: relative; overflow: hidden;
+        }
+        .stat-card::before { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: var(--brand-a); }
+        .stat-card:nth-child(2)::before { background: var(--brand-b); }
+        .stat-card:nth-child(3)::before { background: #1E9493; }
+        .stat-card .label { font-size: 14px; color: var(--text-muted); margin-bottom: 8px; }
+        .stat-card .value { font-size: 32px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+        .stat-card .sub { font-size: 12px; color: var(--text-muted); line-height: 1.6; }
+        .stat-card .positive { color: #10b981; }
+
+        .section-title {
+            color: var(--text); font-size: 18px; font-weight: 650; margin: 30px 0 14px 4px;
+            display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+        }
+        .section-title .badge {
+            font-size: 12px; font-weight: 500; color: var(--text-muted);
+            border: 1px solid var(--border); background: var(--surface-2);
+            padding: 3px 11px; border-radius: 999px;
+        }
+        .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 18px; }
+        .chart-card {
+            background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+            padding: 20px 22px 18px; box-shadow: var(--shadow);
+        }
+        .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; margin-bottom: 10px; }
+        .card-heading h3 { font-size: 16px; color: var(--text); font-weight: 650; line-height: 1.4; }
+        .badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; min-height: 0; }
+        .cid {
+            display: inline-block; font-size: 11px; font-weight: 700; color: var(--cid-ink);
+            background: var(--cid-bg); border-radius: 5px; padding: 2px 6px; vertical-align: 1px; letter-spacing: .3px;
+        }
+        .badge {
+            display: inline-block; font-size: 11px; font-weight: 600;
+            border-radius: 5px; padding: 1px 7px; vertical-align: 1px;
+        }
+        .badge:empty { display: none; }
+        .badge-pending { color: var(--pending-ink); background: var(--pending-bg); }
+        .badge-static { color: var(--static-ink); background: var(--static-bg); }
+        .kpi-block { text-align: right; flex-shrink: 0; }
+        .kpi-value { font-size: 22px; font-weight: 700; color: var(--brand-ink); line-height: 1.25; font-variant-numeric: tabular-nums; }
+        .kpi-label { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+        .filter-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+        .filter-label { font-size: 12px; color: var(--text-muted); }
+        .filter-select {
+            padding: 5px 10px; border: 1px solid var(--border-strong); border-radius: 8px;
+            font-size: 13px; color: var(--text); background: var(--surface); cursor: pointer;
+            transition: border-color .15s, color .15s;
+        }
+        .filter-select:hover { border-color: var(--brand-b); }
+        .filter-select.is-active, .filter-bar.has-selection .filter-select {
+            border-color: var(--brand-b); color: var(--brand-ink); font-weight: 600;
+        }
+        .filter-state {
+            font-size: 11px; color: var(--brand-ink); background: var(--static-bg);
+            border-radius: 999px; padding: 2px 9px;
+        }
+        .chart-note { font-size: 12px; color: var(--text-muted); margin-bottom: 10px; line-height: 1.65; }
+        .chart-container { position: relative; height: 330px; width: 100%; }
+
+        .table-card {
+            background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+            padding: 20px 22px; box-shadow: var(--shadow); margin-bottom: 24px; overflow-x: auto;
+        }
+        .table-card h3 { font-size: 16px; color: var(--text); font-weight: 650; margin-bottom: 6px; }
+        .table-card .chart-note { margin-bottom: 14px; }
+        table { width: 100%; min-width: 900px; border-collapse: collapse; font-size: 13px; }
+        th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+        th { background: var(--surface-2); color: var(--text-muted); font-weight: 600; font-size: 12px; }
+        td:nth-child(2), td:nth-child(3) { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--text); }
+        tr:last-child td { font-weight: 650; color: var(--brand-ink); }
+        tr:hover td { background: var(--surface-2); }
+
+        .footer { text-align: center; color: var(--text-muted); font-size: 12px; margin-top: 32px; padding-bottom: 20px; line-height: 1.8; }
+        .toc-fab { position: fixed; right: 20px; bottom: 20px; z-index: 900; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+        .toc-btn {
+            width: 42px; height: 42px; border-radius: 50%; cursor: pointer;
+            background: var(--surface); color: var(--brand-ink); border: 1px solid var(--border-strong);
+            box-shadow: var(--shadow); font-size: 15px; line-height: 1;
+            display: flex; align-items: center; justify-content: center; transition: background .15s, border-color .15s;
+        }
+        .toc-btn:hover { border-color: var(--brand-b); }
+        .toc-panel {
+            width: 212px; padding: 8px; border-radius: 12px; background: var(--surface);
+            border: 1px solid var(--border); box-shadow: var(--shadow); max-height: 66vh; overflow: auto;
+        }
+        .toc-panel[hidden] { display: none; }
+        .toc-title { font-size: 11px; color: var(--text-muted); padding: 4px 8px 6px; letter-spacing: .5px; font-weight: 600; }
+        .toc-back {
+            display: block; padding: 7px 10px; margin-bottom: 6px; border-radius: 8px;
+            color: var(--brand-ink); text-decoration: none; font-size: 13px; font-weight: 600;
+            background: var(--brand-soft);
+        }
+        .toc-back:hover { background: var(--static-bg); }
+        .toc-link { display: block; padding: 6px 10px; border-radius: 8px; color: var(--text); text-decoration: none; font-size: 12.5px; border-left: 2px solid transparent; }
+        .toc-link:hover { background: var(--surface-2); }
+        .toc-link.active { color: var(--brand-ink); border-left-color: var(--brand-b); background: var(--surface-2); }
+        @media (max-width: 768px) {
+            .header h1 { font-size: 21px; } .charts-grid { grid-template-columns: 1fr; }
+            .card-top { gap: 8px; } .kpi-block { text-align: left; }
+        }
+        @media (max-width: 640px) { .toc-fab { right: 12px; bottom: 12px; } .toc-panel { width: 190px; } }
+        @media print { .toc-fab { display: none; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div>
+                <h1>1099《年级答题秀》· v2.226</h1>
+                <div class="subtitle">四玩法答题合集 · 上线日期：2027-01-20 ｜ 年级＝level_id · 科目＝chapter_id（复用命名标准字段）</div>
+                <div class="disclaimer">所有图表为模拟展示数据，仅用于统计口径与卡片布局</div>
+            </div>
+            <a class="back-btn" href="index.html">← 返回看板总览</a>
+        </div>
+
+        <div id="sec-1" class="section-title"><span>分区一 · 宏观区</span><span class="badge">近 14 日 · 平台级 · 复用平台统计</span></div>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="label"><span class="cid">A1</span> 活跃人数</div>
+                <div class="value">5,120</div>
+                <div class="sub">平台活跃角色数 · user_id 去重<br><span class="positive">↑ 8.6%</span> 较上周 · 模拟展示</div>
+            </div>
+            <div class="stat-card">
+                <div class="label"><span class="cid">A2</span> 游戏场次</div>
+                <div class="value">101,420</div>
+                <div class="sub">按启动 session_id 计 · 近 14 日累计<br><span class="positive">↑ 12.3%</span> 较上周 · 模拟展示</div>
+            </div>
+            <div class="stat-card">
+                <div class="label"><span class="cid">A3</span> 平均游戏时长</div>
+                <div class="value">14.0 min</div>
+                <div class="sub">复用平台统计 · 分钟/活跃用户·日<br><span class="positive">↑ 3.1%</span> 较上周 · 模拟展示</div>
+            </div>
+        </div>
+
+        <div id="sec-2" class="section-title"><span>分区二 · 玩法结构与开局</span><span class="badge">竖向柱 · 单指标</span></div>
+        <div class="charts-grid">
+            <div class="chart-card" id="card-P1">
+                <div class="card-top">
+                    <div class="card-heading">
+                        <h3><span class="cid">P1</span> 【四玩法】大厅入口开局场次</h3>
+                        <div class="badges"></div>
+                    </div>
+                    <div class="kpi-block">
+                        <div class="kpi-value" id="kpi-P1">101,420 场</div>
+                        <div class="kpi-label">四玩法开局合计</div>
+                    </div>
+                </div>
+                <div class="chart-note">按大厅从左到右顺序平铺：组队竞答、知识抢答、升学挑战、错题回顾；口径为大厅入口进入对应玩法的开局次数。</div>
+                <div class="chart-container"><canvas id="p1Chart"></canvas></div>
+            </div>
+            <div class="chart-card" id="card-P2">
+                <div class="card-top">
+                    <div class="card-heading">
+                        <h3><span class="cid">P2</span> 错题率 Top20</h3>
+                        <div class="badges"><span class="badge badge-pending">待接入</span></div>
+                    </div>
+                    <div class="kpi-block">
+                        <div class="kpi-value" id="kpi-P2">48.8%</div>
+                        <div class="kpi-label">Top20 平均错题率</div>
+                    </div>
+                </div>
+                <div class="chart-note">x＝20 道题目 ID，按错题率降序（题目 ID 为模拟展示），不区分玩法；错题率＝(跳错＋漏答次数) ÷ 出现次数；待接入 question_id + single_answer。</div>
+                <div class="chart-container"><canvas id="p2Chart"></canvas></div>
+            </div>
+            <div class="chart-card" id="card-P3">
+                <div class="card-top">
+                    <div class="card-heading">
+                        <h3><span class="cid">P3</span> 【四玩法】参与人数比例构成</h3>
+                        <div class="badges"></div>
+                    </div>
+                    <div class="kpi-block">
+                        <div class="kpi-value" id="kpi-P3">2.1 人</div>
+                        <div class="kpi-label">四玩法平均同屏人数</div>
+                    </div>
+                </div>
+                <div class="chart-note">x＝四玩法按大厅顺序平铺；每根柱为 100%，按 1~4 人分段展示各玩法的人数比例。复用 enter_game + game_type + player_number（已有埋点）。</div>
+                <div class="chart-container"><canvas id="p3Chart"></canvas></div>
+            </div>
+        </div>
+        <div id="sec-3" class="section-title"><span>分区三 · 知识抢答</span><span class="badge">竖向柱 · 单指标</span></div>
+        <div class="charts-grid">
+            <div class="chart-card" id="card-K1">
+                <div class="card-top">
+                    <div class="card-heading">
+                        <h3><span class="cid">K1</span> 【知识抢答】各年级跳对率</h3>
+                        <div class="badges"><span class="badge badge-pending">待接入</span></div>
+                    </div>
+                    <div class="kpi-block">
+                        <div class="kpi-value" id="kpi-K1">73.0%</div>
+                        <div class="kpi-label">各年级平均跳对率</div>
+                    </div>
+                </div>
+                <div class="chart-note">跳对率＝跳对次数 ÷ 起跳次数（误跳算错，没跳不计）；x＝一~六年级平铺；待接入 level_id 与逐题作答明细。</div>
+                <div class="chart-container"><canvas id="k1Chart"></canvas></div>
+            </div>
+            <div class="chart-card" id="card-K2">
+                <div class="card-top">
+                    <div class="card-heading">
+                        <h3><span class="cid">K2</span> 【知识抢答】各科目被选局数</h3>
+                        <div class="badges"><span class="badge badge-pending">待接入</span></div>
+                    </div>
+                    <div class="kpi-block">
+                        <div class="kpi-value" id="kpi-K2">19,140 局</div>
+                        <div class="kpi-label">当前年级被选局数</div>
+                    </div>
+                </div>
+                <div class="filter-bar" data-card="K2">
+                    <span class="filter-label">年级 level_id</span>
+                    <select class="filter-select" data-card="K2" onchange="onFilterChange(this)" aria-label="K2 年级 level_id"><option value="一年级" selected>一年级</option><option value="二年级">二年级</option><option value="三年级">三年级</option><option value="四年级">四年级</option><option value="五年级">五年级</option><option value="六年级">六年级</option></select>
+                    <span class="filter-state" id="state-K2">当前：一年级</span>
+                </div>
+                <div class="chart-note">筛选＝年级 level_id；x＝该年级开放的全部科目平铺（按 §3 题量矩阵非零项）；待接入 chapter_id / selected_subjects。</div>
+                <div class="chart-container"><canvas id="k2Chart"></canvas></div>
+            </div>
+            <div class="chart-card" id="card-K3">
+                <div class="card-top">
+                    <div class="card-heading">
+                        <h3><span class="cid">K3</span> 【知识抢答】题量档位开局分布</h3>
+                        <div class="badges"></div>
+                    </div>
+                    <div class="kpi-block">
+                        <div class="kpi-value" id="kpi-K3">28,420 局</div>
+                        <div class="kpi-label">知识抢答开局合计</div>
+                    </div>
+                </div>
+                <div class="chart-note">仅统计【知识抢答】开局；x＝12题、24题、48题，口径为进入对局前选择的题量档位；复用已有埋点。</div>
+                <div class="chart-container"><canvas id="k3Chart"></canvas></div>
+            </div>
+        </div>
+        <div id="sec-4" class="section-title"><span>分区四 · 组队竞答</span><span class="badge">竖向柱 · 单指标</span></div>
+        <div class="charts-grid">
+            <div class="chart-card" id="card-T1">
+                <div class="card-top">
+                    <div class="card-heading">
+                        <h3><span class="cid">T1</span> 【组队竞答】各年级跳对率</h3>
+                        <div class="badges"><span class="badge badge-pending">待接入</span></div>
+                    </div>
+                    <div class="kpi-block">
+                        <div class="kpi-value" id="kpi-T1">70.9%</div>
+                        <div class="kpi-label">当前人数档位跳对率</div>
+                    </div>
+                </div>
+                <div class="filter-bar" data-card="T1">
+                    <span class="filter-label">人数档位</span>
+                    <select class="filter-select" data-card="T1" onchange="onFilterChange(this)" aria-label="T1 人数档位"><option value="2人单挑" selected>2人单挑</option><option value="4人两队">4人两队</option></select>
+                    <span class="filter-state" id="state-T1">当前：2人单挑</span>
+                </div>
+                <div class="chart-note">跳对率＝跳对次数 ÷ 起跳次数（误跳算错，没跳不计；组队只用纯文字题）；筛选＝人数档位，x＝一~六年级平铺；待接入 level_id 与逐题作答明细。</div>
+                <div class="chart-container"><canvas id="t1Chart"></canvas></div>
+            </div>
+            <div class="chart-card" id="card-T2">
+                <div class="card-top">
+                    <div class="card-heading">
+                        <h3><span class="cid">T2</span> 【组队竞答】胜负与平局结果分布</h3>
+                        <div class="badges"><span class="badge badge-pending">待接入</span></div>
+                    </div>
+                    <div class="kpi-block">
+                        <div class="kpi-value" id="kpi-T2">21,000 局</div>
+                        <div class="kpi-label">当前人数档位总局数</div>
+                    </div>
+                </div>
+                <div class="filter-bar" data-card="T2">
+                    <span class="filter-label">人数档位</span>
+                    <select class="filter-select" data-card="T2" onchange="onFilterChange(this)" aria-label="T2 人数档位"><option value="2人单挑" selected>2人单挑</option><option value="4人两队">4人两队</option></select>
+                    <span class="filter-state" id="state-T2">当前：2人单挑</span>
+                </div>
+                <div class="chart-note">筛选＝人数档位；x＝红队胜、蓝队胜、平局；待接入 draw_flag 与胜负结算字段。</div>
+                <div class="chart-container"><canvas id="t2Chart"></canvas></div>
+            </div>
+            <div class="chart-card" id="card-T3">
+                <div class="card-top">
+                    <div class="card-heading">
+                        <h3><span class="cid">T3</span> 【组队竞答】结束回合数分布</h3>
+                        <div class="badges"><span class="badge badge-pending">待接入</span></div>
+                    </div>
+                    <div class="kpi-block">
+                        <div class="kpi-value" id="kpi-T3">18,080 局</div>
+                        <div class="kpi-label">当前人数档位对局数</div>
+                    </div>
+                </div>
+                <div class="filter-bar" data-card="T3">
+                    <span class="filter-label">人数档位</span>
+                    <select class="filter-select" data-card="T3" onchange="onFilterChange(this)" aria-label="T3 人数档位"><option value="2人单挑" selected>2人单挑</option><option value="4人两队">4人两队</option></select>
+                    <span class="filter-state" id="state-T3">当前：2人单挑</span>
+                </div>
+                <div class="chart-note">筛选＝人数档位；x＝结束回合数分档（1~5、6~10、11~15、16~20、21+，以第 10 题规则变化为界）；组队竞答无约定题数，结束回合数＝对局结束时已进行题数；待接入 round_count / question_index。</div>
+                <div class="chart-container"><canvas id="t3Chart"></canvas></div>
+            </div>
+        </div>
+        <div id="sec-5" class="section-title"><span>分区五 · 升学挑战</span><span class="badge">竖向柱 · 单指标</span></div>
+        <div class="charts-grid">
+            <div class="chart-card" id="card-L1">
+                <div class="card-top">
+                    <div class="card-heading">
+                        <h3><span class="cid">L1</span> 【升学挑战】各学习年级学习失败率</h3>
+                        <div class="badges"><span class="badge badge-pending">待接入</span></div>
+                    </div>
+                    <div class="kpi-block">
+                        <div class="kpi-value" id="kpi-L1">15.0%</div>
+                        <div class="kpi-label">当前学段平均失败率</div>
+                    </div>
+                </div>
+                <div class="filter-bar" data-card="L1">
+                    <span class="filter-label">学段</span>
+                    <select class="filter-select" data-card="L1" onchange="onFilterChange(this)" aria-label="L1 学段"><option value="小学" selected>小学</option><option value="初中">初中</option><option value="高中">高中</option><option value="大学">大学</option></select>
+                    <span class="filter-state" id="state-L1">当前：小学</span>
+                </div>
+                <div class="chart-note">筛选＝学段；x＝该学段全部年级平铺；待接入 fail_flag 学习失败判定字段。</div>
+                <div class="chart-container"><canvas id="l1Chart"></canvas></div>
+            </div>
+            <div class="chart-card" id="card-L2">
+                <div class="card-top">
+                    <div class="card-heading">
+                        <h3><span class="cid">L2</span> 【升学挑战】各毕业考节点通过率</h3>
+                        <div class="badges"><span class="badge badge-pending">待接入</span></div>
+                    </div>
+                    <div class="kpi-block">
+                        <div class="kpi-value" id="kpi-L2">71.2%</div>
+                        <div class="kpi-label">当前起始年级平均通过率</div>
+                    </div>
+                </div>
+                <div class="filter-bar" data-card="L2">
+                    <span class="filter-label">起始年级</span>
+                    <select class="filter-select" data-card="L2" onchange="onFilterChange(this)" aria-label="L2 起始年级"><option value="一年级" selected>一年级</option><option value="二年级">二年级</option><option value="三年级">三年级</option><option value="四年级">四年级</option><option value="五年级">五年级</option><option value="六年级">六年级</option></select>
+                    <span class="filter-state" id="state-L2">当前：一年级</span>
+                </div>
+                <div class="chart-note">筛选＝起始年级；x＝六年级、初三、高三、大四四个毕业考节点；待接入 exam_result。</div>
+                <div class="chart-container"><canvas id="l2Chart"></canvas></div>
+            </div>
+        </div>
+        <div id="sec-6" class="section-title"><span>分区六 · 错题回顾与错题库</span><span class="badge">竖向柱 · 单指标</span></div>
+        <div class="charts-grid">
+            <div class="chart-card" id="card-E1">
+                <div class="card-top">
+                    <div class="card-heading">
+                        <h3><span class="cid">E1</span> 【错题回顾】各年级人均错题本存量</h3>
+                        <div class="badges"><span class="badge badge-pending">待接入</span></div>
+                    </div>
+                    <div class="kpi-block">
+                        <div class="kpi-value" id="kpi-E1">12.9 题/人</div>
+                        <div class="kpi-label">当前来源玩法人均存量</div>
+                    </div>
+                </div>
+                <div class="filter-bar" data-card="E1">
+                    <span class="filter-label">来源玩法</span>
+                    <select class="filter-select" data-card="E1" onchange="onFilterChange(this)" aria-label="E1 来源玩法"><option value="知识抢答" selected>知识抢答</option><option value="组队竞答">组队竞答</option></select>
+                    <span class="filter-state" id="state-E1">当前：知识抢答</span>
+                </div>
+                <div class="chart-note">筛选＝来源玩法；待接入 wrongbook_snapshot；本地浏览器维度，不做跨设备同人归因。</div>
+                <div class="chart-container"><canvas id="e1Chart"></canvas></div>
+            </div>
+            <div class="chart-card" id="card-E2">
+                <div class="card-top">
+                    <div class="card-heading">
+                        <h3><span class="cid">E2</span> 【错题回顾】各科目单轮消除率</h3>
+                        <div class="badges"><span class="badge badge-pending">待接入</span></div>
+                    </div>
+                    <div class="kpi-block">
+                        <div class="kpi-value" id="kpi-E2">59.4%</div>
+                        <div class="kpi-label">当前年级单轮消除率</div>
+                    </div>
+                </div>
+                <div class="filter-bar" data-card="E2">
+                    <span class="filter-label">年级 level_id</span>
+                    <select class="filter-select" data-card="E2" onchange="onFilterChange(this)" aria-label="E2 年级 level_id"><option value="一年级" selected>一年级</option><option value="二年级">二年级</option><option value="三年级">三年级</option><option value="四年级">四年级</option><option value="五年级">五年级</option><option value="六年级">六年级</option></select>
+                    <span class="filter-state" id="state-E2">当前：一年级</span>
+                </div>
+                <div class="chart-note">筛选＝年级 level_id；x＝该年级开放的全部科目平铺；待接入 clear_flag。</div>
+                <div class="chart-container"><canvas id="e2Chart"></canvas></div>
+            </div>
+            <div class="chart-card" id="card-E3">
+                <div class="card-top">
+                    <div class="card-heading">
+                        <h3><span class="cid">E3</span> 【错题回顾】单个角色错题存量分布</h3>
+                        <div class="badges"><span class="badge badge-pending">待接入</span></div>
+                    </div>
+                    <div class="kpi-block">
+                        <div class="kpi-value" id="kpi-E3">12.2 题/人</div>
+                        <div class="kpi-label">四角色人均错题存量</div>
+                    </div>
+                </div>
+                <div class="filter-bar" data-card="E3">
+                    <span class="filter-label">来源玩法</span>
+                    <select class="filter-select" data-card="E3" onchange="onFilterChange(this)" aria-label="E3 来源玩法"><option value="知识抢答" selected>知识抢答</option><option value="组队竞答">组队竞答</option></select>
+                    <span class="filter-state" id="state-E3">当前：知识抢答</span>
+                </div>
+                <div class="chart-note">筛选＝来源玩法；x＝闹闹、皮皮、聪聪、乐乐全平铺；错题本按玩家归属，换角色不影响归属，本卡按当前所选角色统计；待接入 role_id + wrongbook_snapshot。</div>
+                <div class="chart-container"><canvas id="e3Chart"></canvas></div>
+            </div>
+            <div class="chart-card" id="card-E4">
+                <div class="card-top">
+                    <div class="card-heading">
+                        <h3><span class="cid">E4</span> 【错题回顾】错题消除周期分布</h3>
+                        <div class="badges"><span class="badge badge-pending">待接入</span></div>
+                    </div>
+                    <div class="kpi-block">
+                        <div class="kpi-value" id="kpi-E4">75,130 题</div>
+                        <div class="kpi-label">错题总量</div>
+                    </div>
+                </div>
+                <div class="chart-note">x＝当日、1~3天、4~7天、8~14天、15天以上全平铺，不区分来源玩法；柱高＝各周期消除题数占错题总量的百分比；口径＝错题收录到消除的时间差；待接入 wrongbook_snapshot + clear_flag。</div>
+                <div class="chart-container"><canvas id="e4Chart"></canvas></div>
+            </div>
+        </div>
+        <!-- ==================== 项目详细数据（按模式汇总，不单独开卡） ==================== -->
+        <div id="sec-detail" class="section-title"><span>项目详细数据</span><span class="badge">按模式汇总 · 不单独开卡</span></div>
+        <div class="table-card">
+            <h3>项目详细数据</h3>
+            <div class="chart-note">按模式汇总；参与人数按各模式 user_id 去重，合计行为跨模式去重人数；开局场次与 P1 对齐，其余数值为模拟展示数据。</div>
+            <table>
+                <thead>
+                    <tr><th>模式</th><th>开局场次</th><th>参与人数（去重）</th><th>人均游玩时长</th><th>正常结束率</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>组队竞答</td><td>32,860</td><td>11,240</td><td>14.8 分钟</td><td>94.6%</td></tr>
+                    <tr><td>知识抢答</td><td>28,420</td><td>9,860</td><td>12.6 分钟</td><td>92.8%</td></tr>
+                    <tr><td>升学挑战</td><td>22,140</td><td>7,930</td><td>16.2 分钟</td><td>90.9%</td></tr>
+                    <tr><td>错题回顾</td><td>18,000</td><td>6,420</td><td>8.4 分钟</td><td>95.7%</td></tr>
+                    <tr><td>合计</td><td>101,420</td><td>28,640</td><td>14.0 分钟</td><td>93.2%</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="footer">
+            年级答题秀 · v2.226 · 项目编号待分配 ｜ 上线日期 2027-01-20 ｜ 所有图表为模拟展示数据，仅用于统计口径与卡片布局
+        </div>
+    </div>
+
+    <div class="toc-fab">
+        <div class="toc-panel" id="tocPanel" hidden>
+            <div class="toc-title">看板导航</div>
+            <a class="toc-back" href="index.html">← 返回看板总览</a>
+                    <a class="toc-link" href="#sec-1">分区一 · 宏观区</a>
+                    <a class="toc-link" href="#sec-2">分区二 · 玩法结构与开局</a>
+                    <a class="toc-link" href="#sec-3">分区三 · 知识抢答</a>
+                    <a class="toc-link" href="#sec-4">分区四 · 组队竞答</a>
+                    <a class="toc-link" href="#sec-5">分区五 · 升学挑战</a>
+                    <a class="toc-link" href="#sec-6">分区六 · 错题回顾与错题库</a>
+                    <a class="toc-link" href="#sec-detail">项目详细数据</a>
+        </div>
+        <button class="toc-btn" id="tocBtn" type="button" aria-label="打开目录">☰</button>
+    </div>
+
+    <script>
+        const CHARTS = {};
+        const COLORS = ['#5B8FF9', '#5AD8A6', '#F6BD16', '#E86452', '#6DC8EC', '#945FB9', '#FF9845', '#1E9493', '#FF99C3'];
+        const DARK = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const TICK = DARK ? '#cbd5e1' : '#475569';
+        const GRID = DARK ? 'rgba(203,213,225,0.10)' : 'rgba(15,23,42,0.07)';
+
+            try {
+                CHARTS['p1Chart'] = new Chart(document.getElementById('p1Chart'), {
+                    type: 'bar',
+                    data: {
+                        labels: ["组队竞答", "知识抢答", "升学挑战", "错题回顾"],
+                        datasets: [{ label: "开局场次", data: [32860, 28420, 22140, 18000], backgroundColor: COLORS.slice(0).concat(COLORS).slice(0, 4), borderRadius: 4, maxBarThickness: 48 }]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (ctx) { return ctx.dataset.label + '：' + ctx.parsed.y.toLocaleString('zh-CN') + ' 场'; } } } },
+                        scales: {
+                            x: { grid: { display: false }, ticks: { color: TICK, autoSkip: false, maxRotation: 35, minRotation: 35, font: { size: 11 } } },
+                            y: { beginAtZero: true, grid: { color: GRID }, ticks: { color: TICK }, title: { display: true, text: "场", color: TICK } }
+                        }
+                    }
+                });
+            } catch (e) { console.warn('p1Chart chart init failed', e); }
+            try {
+                CHARTS['p2Chart'] = new Chart(document.getElementById('p2Chart'), {
+                    type: 'bar',
+                    data: {
+                        labels: ["Q-2047", "Q-1183", "Q-3309", "Q-0752", "Q-2914", "Q-1608", "Q-4421", "Q-0836", "Q-2250", "Q-3975", "Q-1094", "Q-3142", "Q-0517", "Q-2683", "Q-1836", "Q-4019", "Q-1275", "Q-3560", "Q-0948", "Q-2391"],
+                        datasets: [{ label: "错题率", data: [65.1, 62.7, 60.8, 58.4, 57.0, 55.3, 53.6, 52.1, 50.5, 48.9, 47.5, 46.1, 44.7, 43.3, 41.8, 40.5, 39.1, 37.7, 36.2, 34.8], backgroundColor: COLORS.slice(0).concat(COLORS).slice(0, 20), borderRadius: 4, maxBarThickness: 26 }]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (ctx) { return ctx.dataset.label + '：' + ctx.parsed.y.toLocaleString('zh-CN') + ' %'; } } } },
+                        scales: {
+                            x: { grid: { display: false }, ticks: { color: TICK, autoSkip: false, maxRotation: 60, minRotation: 60, font: { size: 9 } } },
+                            y: { beginAtZero: true, suggestedMax: 100, grid: { color: GRID }, ticks: { color: TICK }, title: { display: true, text: "%", color: TICK } }
+                        }
+                    }
+                });
+            } catch (e) { console.warn('p2Chart chart init failed', e); }
+            try {
+                (function () {
+                    var p3Counts = [[0, 18600, 0, 14260], [0, 11820, 8340, 8260], [22140, 0, 0, 0], [18000, 0, 0, 0]];
+                    var p3Bins = ["1人", "2人", "3人", "4人"];
+                    var p3Colors = [COLORS[1], COLORS[0], COLORS[2], COLORS[3]];
+                    var p3Sets = p3Bins.map(function (name, b) {
+                        return {
+                            label: name,
+                            data: p3Counts.map(function (row) {
+                                var total = row.reduce(function (a, c) { return a + c; }, 0);
+                                return total ? +(row[b] / total * 100).toFixed(1) : 0;
+                            }),
+                            backgroundColor: p3Colors[b],
+                            borderRadius: 2,
+                            maxBarThickness: 84
+                        };
+                    });
+                    CHARTS['p3Chart'] = new Chart(document.getElementById('p3Chart'), {
+                        type: 'bar',
+                        data: { labels: ["组队竞答", "知识抢答", "升学挑战", "错题回顾"], datasets: p3Sets },
+                        options: {
+                            responsive: true, maintainAspectRatio: false,
+                            plugins: {
+                                legend: { display: true, position: 'top', labels: { color: TICK, boxWidth: 12, font: { size: 12 } } },
+                                tooltip: { callbacks: { label: function (ctx) {
+                                    var n = p3Counts[ctx.dataIndex][ctx.datasetIndex];
+                                    return ctx.dataset.label + '：' + ctx.parsed.y + '%（' + n.toLocaleString('zh-CN') + ' 局）';
+                                } } }
+                            },
+                            scales: {
+                                x: { stacked: true, grid: { display: false }, ticks: { color: TICK, autoSkip: false, maxRotation: 35, minRotation: 35, font: { size: 11 } } },
+                                y: { stacked: true, min: 0, max: 100, grid: { color: GRID }, ticks: { color: TICK, callback: function (v) { return v + '%'; } }, title: { display: true, text: "人数比例", color: TICK } }
+                            }
+                        }
+                    });
+                })();
+            } catch (e) { console.warn('p3Chart chart init failed', e); }
+            try {
+                CHARTS['k1Chart'] = new Chart(document.getElementById('k1Chart'), {
+                    type: 'bar',
+                    data: {
+                        labels: ["一年级", "二年级", "三年级", "四年级", "五年级", "六年级"],
+                        datasets: [{ label: "跳对率", data: [76.2, 78.5, 74.1, 71.8, 69.4, 67.9], backgroundColor: COLORS.slice(0).concat(COLORS).slice(0, 6), borderRadius: 4, maxBarThickness: 48 }]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (ctx) { return ctx.dataset.label + '：' + ctx.parsed.y.toLocaleString('zh-CN') + ' %'; } } } },
+                        scales: {
+                            x: { grid: { display: false }, ticks: { color: TICK, autoSkip: false, maxRotation: 35, minRotation: 35, font: { size: 11 } } },
+                            y: { beginAtZero: true, suggestedMax: 100, grid: { color: GRID }, ticks: { color: TICK }, title: { display: true, text: "%", color: TICK } }
+                        }
+                    }
+                });
+            } catch (e) { console.warn('k1Chart chart init failed', e); }
+            try {
+                CHARTS['k2Chart'] = new Chart(document.getElementById('k2Chart'), {
+                    type: 'bar',
+                    data: {
+                        labels: ["语文", "数学", "科学", "道德与法治", "课外知识"],
+                        datasets: [{ label: "被选局数", data: [6240, 5820, 2140, 3180, 1760], backgroundColor: COLORS.slice(1).concat(COLORS).slice(0, 5), borderRadius: 4, maxBarThickness: 48 }]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (ctx) { return ctx.dataset.label + '：' + ctx.parsed.y.toLocaleString('zh-CN') + ' 局'; } } } },
+                        scales: {
+                            x: { grid: { display: false }, ticks: { color: TICK, autoSkip: false, maxRotation: 35, minRotation: 35, font: { size: 11 } } },
+                            y: { beginAtZero: true, grid: { color: GRID }, ticks: { color: TICK }, title: { display: true, text: "局", color: TICK } }
+                        }
+                    }
+                });
+            } catch (e) { console.warn('k2Chart chart init failed', e); }
+            try {
+                CHARTS['k3Chart'] = new Chart(document.getElementById('k3Chart'), {
+                    type: 'bar',
+                    data: {
+                        labels: ["12题", "24题", "48题"],
+                        datasets: [{ label: "开局局数", data: [9860, 11240, 7320], backgroundColor: COLORS.slice(2).concat(COLORS).slice(0, 3), borderRadius: 4, maxBarThickness: 48 }]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (ctx) { return ctx.dataset.label + '：' + ctx.parsed.y.toLocaleString('zh-CN') + ' 局'; } } } },
+                        scales: {
+                            x: { grid: { display: false }, ticks: { color: TICK, autoSkip: false, maxRotation: 35, minRotation: 35, font: { size: 11 } } },
+                            y: { beginAtZero: true, grid: { color: GRID }, ticks: { color: TICK }, title: { display: true, text: "局", color: TICK } }
+                        }
+                    }
+                });
+            } catch (e) { console.warn('k3Chart chart init failed', e); }
+            try {
+                CHARTS['t1Chart'] = new Chart(document.getElementById('t1Chart'), {
+                    type: 'bar',
+                    data: {
+                        labels: ["一年级", "二年级", "三年级", "四年级", "五年级", "六年级"],
+                        datasets: [{ label: "跳对率", data: [74.6, 76.2, 72.4, 69.8, 67.1, 65.3], backgroundColor: COLORS.slice(5).concat(COLORS).slice(0, 6), borderRadius: 4, maxBarThickness: 48 }]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (ctx) { return ctx.dataset.label + '：' + ctx.parsed.y.toLocaleString('zh-CN') + ' %'; } } } },
+                        scales: {
+                            x: { grid: { display: false }, ticks: { color: TICK, autoSkip: false, maxRotation: 35, minRotation: 35, font: { size: 11 } } },
+                            y: { beginAtZero: true, suggestedMax: 100, grid: { color: GRID }, ticks: { color: TICK }, title: { display: true, text: "%", color: TICK } }
+                        }
+                    }
+                });
+            } catch (e) { console.warn('t1Chart chart init failed', e); }
+            try {
+                CHARTS['t2Chart'] = new Chart(document.getElementById('t2Chart'), {
+                    type: 'bar',
+                    data: {
+                        labels: ["红队胜", "蓝队胜", "平局"],
+                        datasets: [{ label: "局数", data: [9840, 9620, 1540], backgroundColor: COLORS.slice(3).concat(COLORS).slice(0, 3), borderRadius: 4, maxBarThickness: 48 }]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (ctx) { return ctx.dataset.label + '：' + ctx.parsed.y.toLocaleString('zh-CN') + ' 局'; } } } },
+                        scales: {
+                            x: { grid: { display: false }, ticks: { color: TICK, autoSkip: false, maxRotation: 35, minRotation: 35, font: { size: 11 } } },
+                            y: { beginAtZero: true, grid: { color: GRID }, ticks: { color: TICK }, title: { display: true, text: "局", color: TICK } }
+                        }
+                    }
+                });
+            } catch (e) { console.warn('t2Chart chart init failed', e); }
+            try {
+                CHARTS['t3Chart'] = new Chart(document.getElementById('t3Chart'), {
+                    type: 'bar',
+                    data: {
+                        labels: ["1~5", "6~10", "11~15", "16~20", "21+"],
+                        datasets: [{ label: "对局数", data: [4820, 6140, 3980, 2150, 990], backgroundColor: COLORS.slice(4).concat(COLORS).slice(0, 5), borderRadius: 4, maxBarThickness: 48 }]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (ctx) { return ctx.dataset.label + '：' + ctx.parsed.y.toLocaleString('zh-CN') + ' 局'; } } } },
+                        scales: {
+                            x: { grid: { display: false }, ticks: { color: TICK, autoSkip: false, maxRotation: 35, minRotation: 35, font: { size: 11 } } },
+                            y: { beginAtZero: true, grid: { color: GRID }, ticks: { color: TICK }, title: { display: true, text: "局", color: TICK } }
+                        }
+                    }
+                });
+            } catch (e) { console.warn('t3Chart chart init failed', e); }
+            try {
+                CHARTS['l1Chart'] = new Chart(document.getElementById('l1Chart'), {
+                    type: 'bar',
+                    data: {
+                        labels: ["一年级", "二年级", "三年级", "四年级", "五年级", "六年级"],
+                        datasets: [{ label: "学习失败率", data: [12.4, 11.8, 14.2, 15.6, 17.1, 18.9], backgroundColor: COLORS.slice(4).concat(COLORS).slice(0, 6), borderRadius: 4, maxBarThickness: 48 }]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (ctx) { return ctx.dataset.label + '：' + ctx.parsed.y.toLocaleString('zh-CN') + ' %'; } } } },
+                        scales: {
+                            x: { grid: { display: false }, ticks: { color: TICK, autoSkip: false, maxRotation: 35, minRotation: 35, font: { size: 11 } } },
+                            y: { beginAtZero: true, suggestedMax: 100, grid: { color: GRID }, ticks: { color: TICK }, title: { display: true, text: "%", color: TICK } }
+                        }
+                    }
+                });
+            } catch (e) { console.warn('l1Chart chart init failed', e); }
+            try {
+                CHARTS['l2Chart'] = new Chart(document.getElementById('l2Chart'), {
+                    type: 'bar',
+                    data: {
+                        labels: ["六年级", "初三", "高三", "大四"],
+                        datasets: [{ label: "通过率", data: [84.2, 72.6, 66.4, 61.8], backgroundColor: COLORS.slice(1).concat(COLORS).slice(0, 4), borderRadius: 4, maxBarThickness: 48 }]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (ctx) { return ctx.dataset.label + '：' + ctx.parsed.y.toLocaleString('zh-CN') + ' %'; } } } },
+                        scales: {
+                            x: { grid: { display: false }, ticks: { color: TICK, autoSkip: false, maxRotation: 35, minRotation: 35, font: { size: 11 } } },
+                            y: { beginAtZero: true, suggestedMax: 100, grid: { color: GRID }, ticks: { color: TICK }, title: { display: true, text: "%", color: TICK } }
+                        }
+                    }
+                });
+            } catch (e) { console.warn('l2Chart chart init failed', e); }
+            try {
+                CHARTS['e1Chart'] = new Chart(document.getElementById('e1Chart'), {
+                    type: 'bar',
+                    data: {
+                        labels: ["一年级", "二年级", "三年级", "四年级", "五年级", "六年级"],
+                        datasets: [{ label: "人均存量", data: [8.4, 9.1, 12.6, 14.2, 15.8, 17.3], backgroundColor: COLORS.slice(6).concat(COLORS).slice(0, 6), borderRadius: 4, maxBarThickness: 48 }]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (ctx) { return ctx.dataset.label + '：' + ctx.parsed.y.toLocaleString('zh-CN') + ' 题/人'; } } } },
+                        scales: {
+                            x: { grid: { display: false }, ticks: { color: TICK, autoSkip: false, maxRotation: 35, minRotation: 35, font: { size: 11 } } },
+                            y: { beginAtZero: true, grid: { color: GRID }, ticks: { color: TICK }, title: { display: true, text: "题/人", color: TICK } }
+                        }
+                    }
+                });
+            } catch (e) { console.warn('e1Chart chart init failed', e); }
+            try {
+                CHARTS['e2Chart'] = new Chart(document.getElementById('e2Chart'), {
+                    type: 'bar',
+                    data: {
+                        labels: ["语文", "数学", "科学", "道德与法治", "课外知识"],
+                        datasets: [{ label: "单轮消除率", data: [58.2, 61.4, 54.7, 59.8, 63.1], backgroundColor: COLORS.slice(7).concat(COLORS).slice(0, 5), borderRadius: 4, maxBarThickness: 48 }]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (ctx) { return ctx.dataset.label + '：' + ctx.parsed.y.toLocaleString('zh-CN') + ' %'; } } } },
+                        scales: {
+                            x: { grid: { display: false }, ticks: { color: TICK, autoSkip: false, maxRotation: 35, minRotation: 35, font: { size: 11 } } },
+                            y: { beginAtZero: true, suggestedMax: 100, grid: { color: GRID }, ticks: { color: TICK }, title: { display: true, text: "%", color: TICK } }
+                        }
+                    }
+                });
+            } catch (e) { console.warn('e2Chart chart init failed', e); }
+            try {
+                CHARTS['e3Chart'] = new Chart(document.getElementById('e3Chart'), {
+                    type: 'bar',
+                    data: {
+                        labels: ["闹闹", "皮皮", "聪聪", "乐乐"],
+                        datasets: [{ label: "人均存量", data: [7.8, 8.4, 11.9, 13.4, 15.1, 16.6], backgroundColor: COLORS.slice(5).concat(COLORS).slice(0, 4), borderRadius: 4, maxBarThickness: 48 }]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (ctx) { return ctx.dataset.label + '：' + ctx.parsed.y.toLocaleString('zh-CN') + ' 题/人'; } } } },
+                        scales: {
+                            x: { grid: { display: false }, ticks: { color: TICK, autoSkip: false, maxRotation: 35, minRotation: 35, font: { size: 11 } } },
+                            y: { beginAtZero: true, grid: { color: GRID }, ticks: { color: TICK }, title: { display: true, text: "题/人", color: TICK } }
+                        }
+                    }
+                });
+            } catch (e) { console.warn('e3Chart chart init failed', e); }
+            try {
+                CHARTS['e4Chart'] = new Chart(document.getElementById('e4Chart'), {
+                    type: 'bar',
+                    data: {
+                        labels: ["当日", "1~3天", "4~7天", "8~14天", "15天以上"],
+                        datasets: [{ label: "占比", data: [39.5, 28.3, 18.7, 9.2, 4.3], backgroundColor: COLORS.slice(2).concat(COLORS).slice(0, 5), borderRadius: 4, maxBarThickness: 48 }]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (ctx) { return ctx.dataset.label + '：' + ctx.parsed.y.toLocaleString('zh-CN') + ' %'; } } } },
+                        scales: {
+                            x: { grid: { display: false }, ticks: { color: TICK, autoSkip: false, maxRotation: 35, minRotation: 35, font: { size: 11 } } },
+                            y: { beginAtZero: true, suggestedMax: 45, grid: { color: GRID }, ticks: { color: TICK }, title: { display: true, text: "%", color: TICK } }
+                        }
+                    }
+                });
+            } catch (e) { console.warn('e4Chart chart init failed', e); }
+
+        const STATE = {
+            K2: '一年级',
+            T1: '2人单挑', T2: '2人单挑', T3: '2人单挑',
+            L1: '小学', L2: '一年级',
+            E1: '知识抢答', E2: '一年级', E3: '知识抢答',
+        };
+        const DATA = {
+            K1: [76.2, 78.5, 74.1, 71.8, 69.4, 67.9],
+            K2: {"一年级": [6240, 5820, 2140, 3180, 1760], "二年级": [5980, 5410, 2260, 3250, 1690], "三年级": [6820, 7460, 4180, 3920, 5640, 2210], "四年级": [6510, 6380, 3960, 3740, 5320, 980, 3140], "五年级": [6340, 5720, 4120, 3810, 5180, 1020, 3290], "六年级": [6210, 5560, 4050, 3860, 5040, 1090, 3420]},
+            T1: {"2人单挑": [74.6, 76.2, 72.4, 69.8, 67.1, 65.3], "4人两队": [78.1, 79.5, 75.8, 73.2, 70.6, 68.9]},
+            T2: {"2人单挑": [9840, 9620, 1540], "4人两队": [7120, 6980, 1280]},
+            T3: {"2人单挑": [4820, 6140, 3980, 2150, 990], "4人两队": [3260, 4420, 2890, 1540, 710]},
+            L1: {"小学": {"labels": ["一年级", "二年级", "三年级", "四年级", "五年级", "六年级"], "data": [12.4, 11.8, 14.2, 15.6, 17.1, 18.9]}, "初中": {"labels": ["初一", "初二", "初三"], "data": [22.4, 24.8, 28.6]}, "高中": {"labels": ["高一", "高二", "高三"], "data": [31.2, 34.5, 38.1]}, "大学": {"labels": ["大一", "大二", "大三", "大四"], "data": [26.8, 29.4, 32.1, 35.6]}},
+            L2: {"一年级": [84.2, 72.6, 66.4, 61.8], "二年级": [85.6, 74.1, 67.8, 63.2], "三年级": [87.1, 76.4, 69.5, 64.9], "四年级": [88.4, 78.2, 71.3, 66.7], "五年级": [89.8, 79.6, 73.0, 68.4], "六年级": [91.2, 81.3, 74.6, 70.1]},
+            E1: {"知识抢答": [8.4, 9.1, 12.6, 14.2, 15.8, 17.3], "组队竞答": [6.2, 6.8, 9.4, 10.7, 11.9, 13.1]},
+            E2: {"一年级": [58.2, 61.4, 54.7, 59.8, 63.1], "二年级": [59.5, 62.7, 56.1, 60.9, 64.2], "三年级": [56.8, 60.3, 53.9, 58.4, 61.7, 66.5], "四年级": [55.4, 58.9, 52.6, 57.1, 60.2, 64.8, 62.3], "五年级": [54.1, 57.6, 51.8, 56.4, 59.5, 63.7, 61.9], "六年级": [52.9, 56.2, 50.7, 55.1, 58.3, 62.5, 60.8]},
+            E3: {"知识抢答": [7.8, 8.4, 11.9, 13.4, 15.1, 16.6], "组队竞答": [5.6, 6.1, 8.9, 10.2, 11.4, 12.8]},
+            SUBJECT_BY_GRADE: {"一年级": ["语文", "数学", "科学", "道德与法治", "课外知识"], "二年级": ["语文", "数学", "科学", "道德与法治", "课外知识"], "三年级": ["语文", "数学", "科学", "道德与法治", "英语", "课外知识"], "四年级": ["语文", "数学", "科学", "道德与法治", "英语", "计算机与 AI", "课外知识"], "五年级": ["语文", "数学", "科学", "道德与法治", "英语", "计算机与 AI", "课外知识"], "六年级": ["语文", "数学", "科学", "道德与法治", "英语", "计算机与 AI", "课外知识"]},
+            E3_ROLES: ["闹闹", "皮皮", "聪聪", "乐乐"],
+            E4_PERIODS: ["当日", "1~3天", "4~7天", "8~14天", "15天以上"]
+        };
+        const GRADES_LIST = ["一年级", "二年级", "三年级", "四年级", "五年级", "六年级"];
+        const EXAM_NODES = ['六年级', '初三', '高三', '大四'];
+        const ROUND_BINS = ['1~5', '6~10', '11~15', '16~20', '21+'];
+
+        function setKpi(id, text) {
+            const el = document.getElementById('kpi-' + id);
+            if (el) { el.textContent = text; }
+        }
+        function setChart(cid, labels, data, label) {
+            const chart = CHARTS[cid];
+            if (chart) {
+                chart.data.labels = labels;
+                chart.data.datasets[0].label = label;
+                chart.data.datasets[0].data = data;
+                chart.update();
+            }
+        }
+        function mean(arr) { return arr.reduce(function (a, b) { return a + b; }, 0) / arr.length; }
+        function sum(arr) { return arr.reduce(function (a, b) { return a + b; }, 0); }
+        function pct(arr) { return mean(arr).toFixed(1) + '%'; }
+        function num(arr) { return Math.round(sum(arr)).toLocaleString('zh-CN'); }
+
+        const RENDERERS = {
+            K2: function () {
+                const g = STATE.K2, d = DATA.K2[g];
+                setChart('k2Chart', DATA.SUBJECT_BY_GRADE[g], d, '被选局数');
+                setKpi('K2', num(d) + ' 局');
+            },
+            T1: function () {
+                const d = DATA.T1[STATE.T1];
+                setChart('t1Chart', GRADES_LIST, d, '跳对率');
+                setKpi('T1', pct(d));
+            },
+            T2: function () {
+                const d = DATA.T2[STATE.T2];
+                setChart('t2Chart', ['红队胜', '蓝队胜', '平局'], d, '局数');
+                setKpi('T2', num(d) + ' 局');
+            },
+            T3: function () {
+                const d = DATA.T3[STATE.T3];
+                setChart('t3Chart', ROUND_BINS, d, '对局数');
+                setKpi('T3', num(d) + ' 局');
+            },
+            L1: function () {
+                const m = DATA.L1[STATE.L1];
+                setChart('l1Chart', m.labels, m.data, '学习失败率');
+                setKpi('L1', pct(m.data));
+            },
+            L2: function () {
+                const d = DATA.L2[STATE.L2];
+                setChart('l2Chart', EXAM_NODES, d, '通过率');
+                setKpi('L2', pct(d));
+            },
+            E1: function () {
+                const d = DATA.E1[STATE.E1];
+                setChart('e1Chart', GRADES_LIST, d, '人均存量');
+                setKpi('E1', mean(d).toFixed(1) + ' 题/人');
+            },
+            E2: function () {
+                const g = STATE.E2, d = DATA.E2[g];
+                setChart('e2Chart', DATA.SUBJECT_BY_GRADE[g], d, '单轮消除率');
+                setKpi('E2', pct(d));
+            },
+            E3: function () {
+                const d = DATA.E3[STATE.E3];
+                setChart('e3Chart', DATA.E3_ROLES, d, '人均存量');
+                setKpi('E3', mean(d).toFixed(1) + ' 题/人');
+            }
+        };
+
+        function onFilterChange(el) {
+            if (!el) { return; }
+            const id = el.getAttribute('data-card');
+            const chart = CHARTS[id.toLowerCase() + 'Chart'];
+            if (chart) { STATE[id] = el.value; }
+            el.classList.add('is-active');
+            const bar = el.closest('.filter-bar');
+            if (bar) { bar.classList.add('has-selection'); }
+            const st = document.getElementById('state-' + id);
+            if (st) { st.textContent = '当前：' + el.value; }
+            if (RENDERERS[id]) {
+                try { RENDERERS[id](); } catch (e) { console.warn('render ' + id + ' failed', e); }
+            }
+        }
+
+        window.addEventListener('resize', function () {
+            Object.keys(CHARTS).forEach(function (k) { if (CHARTS[k] && CHARTS[k].resize) { CHARTS[k].resize(); } });
+        });
+
+        (function () {
+            const btn = document.getElementById('tocBtn'), panel = document.getElementById('tocPanel');
+            if (!btn || !panel) { return; }
+            btn.addEventListener('click', function () { panel.hidden = !panel.hidden; });
+            document.querySelectorAll('.toc-link').forEach(function (a) {
+                a.addEventListener('click', function () { panel.hidden = true; });
+            });
+            if ('IntersectionObserver' in window) {
+                const links = Array.prototype.slice.call(document.querySelectorAll('.toc-link[href^="#sec-"]'));
+                const obs = new IntersectionObserver(function (entries) {
+                    entries.forEach(function (en) {
+                        if (en.isIntersecting) {
+                            links.forEach(function (l) { l.classList.toggle('active', l.getAttribute('href') === '#' + en.target.id); });
+                        }
+                    });
+                }, { rootMargin: '-10% 0px -75% 0px' });
+                document.querySelectorAll('.section-title[id]').forEach(function (s) { obs.observe(s); });
+            }
+        })();
+    </script>
+</body>
+</html>
